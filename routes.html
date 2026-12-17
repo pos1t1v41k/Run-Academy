@@ -1,0 +1,2045 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Маршруты | Kikas_Run</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    .routes-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .route-stat {
+      background: #fff;
+      border: 1px solid #e9e9ed;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .route-stat span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #85858e;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .route-stat strong {
+      display: block;
+      font-size: 27px;
+      font-weight: 800;
+    }
+
+    .route-stat small {
+      color: #85858e;
+    }
+
+    .routes-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .routes-toolbar h2 {
+      margin: 5px 0 0;
+    }
+
+    .route-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .route-button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent-strong);
+      color: white;
+      font-family: inherit;
+    }
+
+    .route-button.secondary {
+      background: #edf0f5;
+      color: #282b35;
+    }
+
+    .route-button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .map-container {
+      background: white;
+      border: 1px solid #e9e9ed;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 25px;
+    }
+
+    #routeMap {
+      width: 100%;
+      height: 490px;
+      border-radius: 12px;
+      z-index: 1;
+    }
+
+    .map-hint {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 5px 3px;
+      color: #777984;
+      font-size: 12px;
+    }
+
+    .route-library {
+      background: white;
+      border: 1px solid #e9e9ed;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 25px;
+    }
+
+    .route-library h2 {
+      margin: 0 0 18px;
+    }
+
+    .route-empty {
+      padding: 28px 15px;
+      text-align: center;
+      color: #888;
+      background: #f7f8fa;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .saved-route {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .saved-route:last-child {
+      border-bottom: 0;
+    }
+
+    .saved-route strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .saved-route small {
+      color: #85858e;
+    }
+
+    .route-notice {
+      background: #f1f5f3;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 25px;
+    }
+
+    .route-notice strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .route-notice p {
+      margin: 0;
+      color: #6f7773;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .route-file {
+      display: none;
+    }
+
+    .chart-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 18px 0;
+    }
+
+    .chart-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chart-toggles input {
+      accent-color: #00a0e2;
+    }
+
+    .chart-toggles i {
+      display: inline-block;
+      width: 17px;
+      height: 4px;
+      border-radius: 5px;
+    }
+
+    .legend-elevation {
+      background: #00a0e2;
+    }
+
+    .legend-heart {
+      background: #e05260;
+    }
+
+    .legend-pace {
+      background: #f0922b;
+    }
+
+    .elevation-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .elevation-summary > div {
+      background: #f7f8fa;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .elevation-summary span {
+      display: block;
+      color: #85858e;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      margin-bottom: 8px;
+    }
+
+    .elevation-summary strong {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .elevation-summary small {
+      color: #85858e;
+      margin-left: 4px;
+    }
+
+    .hr-zone-panel {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 15px 16px;
+      margin: 16px 0;
+      background: #fff5f5;
+      border: 1px solid #f4dddd;
+      border-radius: 12px;
+    }
+
+    .hr-zone-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #a63d4a;
+      letter-spacing: .5px;
+      margin-right: 5px;
+    }
+
+    .hr-zone-field {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #686873;
+    }
+
+    .hr-zone-field input {
+      width: 76px;
+      padding: 9px 10px;
+      border: 1px solid #e4caca;
+      border-radius: 8px;
+      background: white;
+      color: #282b35;
+      font: inherit;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .hr-zone-field input:focus {
+      border-color: #e05260;
+      box-shadow: 0 0 0 3px rgba(224,82,96,.1);
+    }
+
+    .hr-zone-unit {
+      font-size: 11px;
+      color: #85858e;
+    }
+
+    .hr-zone-status {
+      flex-basis: 100%;
+      color: #85858e;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .elevation-chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 260px;
+    }
+
+    #elevationChart {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .elevation-tooltip {
+      display: none;
+      position: absolute;
+      z-index: 5;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--accent-line);
+      font-size: 12px;
+      pointer-events: none;
+      transform: translate(-50%, -110%);
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(32,36,58,.14);
+    }
+
+    .elevation-hint {
+      color: #85858e;
+      font-size: 12px;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+      .routes-overview {
+        grid-template-columns: 1fr;
+      }
+
+      #routeMap {
+        height: 390px;
+      }
+
+      .saved-route {
+        align-items: flex-start;
+      }
+
+      .elevation-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .elevation-chart-wrap {
+        height: 220px;
+      }
+
+      .hr-zone-panel {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="run-academy-logo.png" alt="Run Academy">
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link" href="index.html">Обзор</a>
+        <a class="nav-link" href="workouts.html">Тренировки</a>
+        <a class="nav-link" href="analytics.html">Аналитика</a>
+        <a class="nav-link active" href="routes.html">Маршруты</a>
+        <a class="nav-link" href="history.html">История</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="goal-card">
+        <div class="goal-title">MAIN MISSION</div>
+        <div class="goal-name">Krakow 2027</div>
+        <div class="goal-date">THE ROAD AHEAD</div>
+        <div class="goal-line"><span></span></div>
+        <div class="goal-caption">Каждая тренировка имеет значение</div>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">K</div>
+        <div>
+          <strong>ATHLETE PROFILE</strong>
+          <small>Personal workspace</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="breadcrumb">WORKSPACE <span>/</span> ROUTES</div>
+      <div class="top-actions">
+        <span class="live-dot"></span>
+        <span class="sync-label">ROUTE DATABASE</span>
+        <div class="top-avatar">K</div>
+      </div>
+    </header>
+
+    <section class="page-intro">
+      <div>
+        <div class="eyebrow">YOUR RUNNING TERRITORY</div>
+        <h1>Маршруты<span>.</span></h1>
+        <p>Каждый маршрут — новая возможность стать сильнее.</p>
+      </div>
+      <div class="training-count">
+        <span>ROUTE DATABASE</span>
+        <strong id="routeCount">0</strong>
+        <small>сохранённых маршрутов</small>
+      </div>
+    </section>
+
+    <section class="routes-overview">
+      <article class="route-stat">
+        <span>МАРШРУТОВ</span>
+        <strong id="statRoutes">0</strong>
+        <small>в библиотеке</small>
+      </article>
+
+      <article class="route-stat">
+        <span>ПОСЛЕДНЯЯ ДИСТАНЦИЯ</span>
+        <strong id="statDistance">—</strong>
+        <small>километров</small>
+      </article>
+
+      <article class="route-stat">
+        <span>НАБОР ВЫСОТЫ</span>
+        <strong id="statElevation">—</strong>
+        <small>метров на выбранном маршруте</small>
+      </article>
+    </section>
+
+    <section class="routes-toolbar">
+      <div>
+        <div class="eyebrow">ROUTE EXPLORER</div>
+        <h2>Карта маршрутов</h2>
+      </div>
+
+      <div class="route-actions">
+        <input type="file" id="gpxInput" class="route-file" accept=".gpx">
+        <input type="file" id="fitInput" class="route-file" accept=".fit">
+
+        <button class="route-button secondary" id="uploadButton">
+          Загрузить GPX
+        </button>
+
+        <button class="route-button secondary" id="fitUploadButton">
+          Загрузить FIT
+        </button>
+
+        <button class="route-button" id="drawButton">
+          Нарисовать маршрут
+        </button>
+      </div>
+    </section>
+
+    <section class="map-container">
+      <div id="routeMap"></div>
+      <div class="map-hint">
+        <span id="mapMessage">Загрузите GPX или начните создавать маршрут.</span>
+        <span>© OpenStreetMap contributors</span>
+      </div>
+    </section>
+
+    <section class="route-library">
+      <h2>Характеристики выбранного маршрута</h2>
+
+      <div class="routes-overview">
+        <article class="route-stat">
+          <span>ДИСТАНЦИЯ</span>
+          <strong id="currentDistance">—</strong>
+          <small>км</small>
+        </article>
+
+        <article class="route-stat">
+          <span>НАБОР ВЫСОТЫ</span>
+          <strong id="currentAscent">—</strong>
+          <small>м</small>
+        </article>
+
+        <article class="route-stat">
+          <span>ТОЧЕК GPS</span>
+          <strong id="currentPoints">0</strong>
+          <small>точек маршрута</small>
+        </article>
+      </div>
+
+      <div class="route-actions">
+        <button class="route-button" id="saveButton" disabled>
+          Сохранить маршрут
+        </button>
+
+        <button class="route-button secondary" id="undoButton" disabled>
+          Отменить точку
+        </button>
+
+        <button class="route-button secondary" id="clearButton">
+          Очистить карту
+        </button>
+      </div>
+    </section>
+
+    <section class="route-library elevation-panel">
+      <div class="eyebrow">WORKOUT ANALYSIS</div>
+      <h2>Профиль тренировки</h2>
+
+      <div class="elevation-summary">
+        <div>
+          <span>МИНИМАЛЬНАЯ</span>
+          <strong id="minElevation">—</strong>
+          <small>м</small>
+        </div>
+
+        <div>
+          <span>МАКСИМАЛЬНАЯ</span>
+          <strong id="maxElevation">—</strong>
+          <small>м</small>
+        </div>
+
+        <div>
+          <span>НАБОР</span>
+          <strong id="currentDescent">—</strong>
+          <small>м</small>
+        </div>
+      </div>
+
+      <div class="chart-toggles">
+        <label>
+          <input type="checkbox" id="toggleElevation" checked>
+          <i class="legend-elevation"></i> Высота
+        </label>
+
+        <label>
+          <input type="checkbox" id="toggleHeartRate">
+          <i class="legend-heart"></i> ЧСС
+        </label>
+
+        <label>
+          <input type="checkbox" id="togglePace">
+          <i class="legend-pace"></i> Темп
+        </label>
+      </div>
+
+      <div class="hr-zone-panel">
+        <div class="hr-zone-title">ЗОНА ЧСС НА ГРАФИКЕ</div>
+
+        <label class="hr-zone-field">
+          От
+          <input
+            type="number"
+            id="hrZoneMin"
+            min="30"
+            max="250"
+            placeholder="120"
+          >
+          <span class="hr-zone-unit">уд/мин</span>
+        </label>
+
+        <label class="hr-zone-field">
+          До
+          <input
+            type="number"
+            id="hrZoneMax"
+            min="30"
+            max="250"
+            placeholder="150"
+          >
+          <span class="hr-zone-unit">уд/мин</span>
+        </label>
+
+        <div class="hr-zone-status" id="hrZoneStatus">
+          Введите нижнюю и верхнюю границы ЧСС. На графике будут подсвечены участки тренировки, попадающие в этот диапазон.
+        </div>
+      </div>
+
+      <div class="elevation-chart-wrap">
+        <canvas id="elevationChart"></canvas>
+        <div id="elevationTooltip" class="elevation-tooltip"></div>
+      </div>
+
+      <div id="elevationHint" class="elevation-hint">
+        Загрузите FIT-файл, чтобы увидеть высоту, ЧСС и темп по дистанции.
+      </div>
+    </section>
+
+    <section class="route-library">
+      <div class="eyebrow">MY COLLECTION</div>
+      <h2>Моя библиотека</h2>
+
+      <div id="savedRoutes">
+        <div class="route-empty">
+          Пока нет сохранённых маршрутов. Загрузите GPX или создайте маршрут на карте.
+        </div>
+      </div>
+    </section>
+
+    <section class="route-notice">
+      <strong>Garmin Connect integration</strong>
+      <p>
+        Загружайте отдельные FIT-файлы Garmin через кнопку выше:
+        профиль, ЧСС и темп извлекаются из записей активности.
+        Прямое подключение Garmin Connect и пакетная синхронизация пока не подключены.
+        Сохранённые маршруты хранятся локально в браузере.
+      </p>
+    </section>
+
+    <footer>
+      <span>Kikas_Run © 2026–2027</span>
+      <span>BUILT FOR THE LONG RUN</span>
+    </footer>
+
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+  window.fitParserReady = import(
+    'https://esm.sh/fit-file-parser@6.2.12?bundle'
+  )
+    .then(module => module.default)
+    .catch(error => {
+      console.error('FIT parser:', error);
+      return null;
+    });
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ==========================================
+// КАРТА
+// ==========================================
+
+const map = L.map('routeMap').setView([50.0647, 19.9450], 11);
+
+const standardMap = L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+);
+
+const terrainMap = L.tileLayer(
+  'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 17,
+    attribution: 'Map data: © OpenStreetMap contributors, SRTM | © OpenTopoMap'
+  }
+);
+
+const cyclingMap = L.tileLayer(
+  'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+  {
+    maxZoom: 20,
+    attribution: '© OpenStreetMap contributors | © CyclOSM'
+  }
+);
+
+const satelliteMap = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {
+    maxZoom: 19,
+    attribution: 'Tiles © Esri'
+  }
+);
+
+standardMap.addTo(map);
+
+L.control.layers({
+  'Обычная': standardMap,
+  'Рельефная': terrainMap,
+  'Велосипедная': cyclingMap,
+  'Спутник': satelliteMap
+}, null, {
+  collapsed: false,
+  position: 'topright'
+}).addTo(map);
+
+
+// ==========================================
+// ДАННЫЕ
+// ==========================================
+
+let points = [];
+let chartRecords = [];
+
+let routeLine = null;
+let drawing = false;
+let activePointer = null;
+
+let savedRoutes = [];
+
+try {
+  savedRoutes = JSON.parse(
+    localStorage.getItem('kikasRoutes') || '[]'
+  );
+
+  if (!Array.isArray(savedRoutes)) savedRoutes = [];
+} catch (error) {
+  console.error('Ошибка чтения библиотеки маршрутов:', error);
+  savedRoutes = [];
+}
+
+let elevationChartPoints = [];
+let chartState = null;
+
+
+// ==========================================
+// РАСЧЁТ РАССТОЯНИЯ
+// ==========================================
+
+function distanceBetween(a, b) {
+  if (
+    !Number.isFinite(a.lat) ||
+    !Number.isFinite(a.lon) ||
+    !Number.isFinite(b.lat) ||
+    !Number.isFinite(b.lon)
+  ) {
+    return 0;
+  }
+
+  const R = 6371;
+  const rad = value => value * Math.PI / 180;
+
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) *
+    Math.cos(rad(b.lat)) *
+    Math.sin(dLon / 2) ** 2;
+
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+
+// ==========================================
+// СТАТИСТИКА
+// ==========================================
+
+function calculateStats(data) {
+  let distance = 0;
+  let ascent = 0;
+  let descent = 0;
+
+  const elevations = [];
+  let previousElevation = null;
+  let previousDistance = null;
+
+  for (let i = 0; i < data.length; i++) {
+    const point = data[i];
+
+    if (Number.isFinite(point.distanceKm)) {
+      if (previousDistance !== null) {
+        distance += Math.max(
+          0,
+          point.distanceKm - previousDistance
+        );
+      }
+
+      previousDistance = point.distanceKm;
+    } else if (i > 0) {
+      distance += distanceBetween(data[i - 1], point);
+    }
+
+    if (Number.isFinite(point.ele)) {
+      elevations.push(point.ele);
+
+      if (previousElevation !== null) {
+        const difference = point.ele - previousElevation;
+
+        if (difference > 0) ascent += difference;
+        if (difference < 0) descent += Math.abs(difference);
+      }
+
+      previousElevation = point.ele;
+    }
+  }
+
+  return {
+    distance,
+    ascent: Math.round(ascent),
+    descent: Math.round(descent),
+
+    minElevation: elevations.length
+      ? Math.round(Math.min(...elevations))
+      : null,
+
+    maxElevation: elevations.length
+      ? Math.round(Math.max(...elevations))
+      : null
+  };
+}
+
+
+// ==========================================
+// ОБНОВЛЕНИЕ ХАРАКТЕРИСТИК
+// ==========================================
+
+function updateStats() {
+  const stats = calculateStats(points);
+
+  $('currentDistance').textContent =
+    points.length >= 2 ? stats.distance.toFixed(2) : '—';
+
+  $('currentAscent').textContent =
+    points.length >= 2 ? stats.ascent : '—';
+
+  $('currentPoints').textContent = points.length;
+
+  $('statDistance').textContent =
+    points.length >= 2 ? stats.distance.toFixed(2) : '—';
+
+  $('statElevation').textContent =
+    points.length >= 2 ? stats.ascent : '—';
+
+  $('saveButton').disabled = points.length < 2;
+  $('undoButton').disabled = points.length === 0;
+}
+
+
+// ==========================================
+// ФОРМАТИРОВАНИЕ ТЕМПА
+// ==========================================
+
+function formatPace(seconds) {
+  if (
+    !Number.isFinite(seconds) ||
+    seconds <= 0 ||
+    seconds > 1800
+  ) {
+    return '—';
+  }
+
+  const value = Math.round(seconds);
+
+  return (
+    Math.floor(value / 60) +
+    ':' +
+    String(value % 60).padStart(2, '0') +
+    ' мин/км'
+  );
+}
+
+
+// ==========================================
+// ЗОНА ЧСС
+// ==========================================
+
+function getHeartRateZone() {
+  const minRaw = $('hrZoneMin').value.trim();
+  const maxRaw = $('hrZoneMax').value.trim();
+
+  if (minRaw === '' || maxRaw === '') {
+    return null;
+  }
+
+  const min = Number(minRaw);
+  const max = Number(maxRaw);
+
+  if (
+    !Number.isFinite(min) ||
+    !Number.isFinite(max) ||
+    min < 30 ||
+    max > 250 ||
+    min >= max
+  ) {
+    return null;
+  }
+
+  return { min, max };
+}
+
+function updateHeartRateZoneStatus() {
+  const status = $('hrZoneStatus');
+  const zone = getHeartRateZone();
+
+  if (!$('hrZoneMin').value || !$('hrZoneMax').value) {
+    status.textContent =
+      'Введите нижнюю и верхнюю границы ЧСС. На графике будут подсвечены участки тренировки, попадающие в этот диапазон.';
+    return;
+  }
+
+  if (!zone) {
+    status.textContent =
+      'Проверьте значения: нижняя граница должна быть меньше верхней. Допустимый диапазон — 30–250 уд/мин.';
+    return;
+  }
+
+  const matching = chartRecords.filter(point =>
+    Number.isFinite(point.hr) &&
+    point.hr >= zone.min &&
+    point.hr <= zone.max
+  ).length;
+
+  if (!chartRecords.length) {
+    status.textContent =
+      'Диапазон задан: ' + zone.min + '–' + zone.max +
+      ' уд/мин. Загрузите FIT-файл с данными ЧСС.';
+    return;
+  }
+
+  if (!matching) {
+    status.textContent =
+      'В этой тренировке нет записей ЧСС в диапазоне ' +
+      zone.min + '–' + zone.max + ' уд/мин.';
+    return;
+  }
+
+  status.textContent =
+    'Подсвечены участки с ЧСС от ' + zone.min +
+    ' до ' + zone.max + ' уд/мин.';
+}
+
+
+// ==========================================
+// ГРАФИК ТРЕНИРОВКИ
+// ==========================================
+
+function renderElevationChart() {
+  const canvas = $('elevationChart');
+  const tooltip = $('elevationTooltip');
+  const hint = $('elevationHint');
+
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+
+  const width = rect.width;
+  const height = rect.height;
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  chartState = null;
+
+  const source = chartRecords.length
+    ? chartRecords
+    : points;
+
+  const stats = calculateStats(source);
+
+  $('minElevation').textContent =
+    stats.minElevation === null ? '—' : stats.minElevation;
+
+  $('maxElevation').textContent =
+    stats.maxElevation === null ? '—' : stats.maxElevation;
+
+  $('currentDescent').textContent =
+    stats.minElevation === null ? '—' : stats.ascent;
+
+  const profile = source
+    .filter(p => Number.isFinite(p.distanceKm))
+    .map(p => ({
+      distance: p.distanceKm,
+      elevation: p.ele,
+      heartRate: p.hr,
+      pace: p.pace
+    }));
+
+  const show = {
+    elevation: $('toggleElevation').checked,
+    heartRate: $('toggleHeartRate').checked,
+    pace: $('togglePace').checked
+  };
+
+  const definitions = [
+    {
+      key: 'elevation',
+      label: 'Высота',
+      color: '#00a0e2'
+    },
+    {
+      key: 'heartRate',
+      label: 'ЧСС',
+      color: '#e05260'
+    },
+    {
+      key: 'pace',
+      label: 'Темп',
+      color: '#f0922b'
+    }
+  ];
+
+  const active = definitions.filter(definition =>
+    show[definition.key] &&
+    profile.some(point =>
+      Number.isFinite(point[definition.key]) &&
+      (definition.key !== 'pace' || point.pace > 0)
+    )
+  );
+
+  if (profile.length < 2 || width < 50 || !active.length) {
+    hint.textContent = source.length
+      ? 'Нет данных для выбранных показателей. Проверьте доступность высоты, ЧСС или темпа в FIT.'
+      : 'Загрузите FIT-файл тренировки или GPX-маршрут.';
+
+    tooltip.style.display = 'none';
+    elevationChartPoints = [];
+    updateHeartRateZoneStatus();
+    return;
+  }
+
+  hint.textContent =
+    'Наведите курсор на график — кружки покажут положение на линиях, а подсказка выведет значения.';
+
+  const padding = {
+    left: 46,
+    right: 16,
+    top: 16,
+    bottom: 30
+  };
+
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+
+  const totalDistance = Math.max(
+    ...profile.map(point => point.distance)
+  );
+
+  if (!Number.isFinite(totalDistance) || totalDistance <= 0) {
+    hint.textContent = 'Не удалось определить дистанцию тренировки.';
+    elevationChartPoints = [];
+    return;
+  }
+
+  const x = distance =>
+    padding.left + distance / totalDistance * chartWidth;
+
+  // Каждому показателю назначается собственная шкала.
+  active.forEach(series => {
+    const values = profile
+      .map(point => point[series.key])
+      .filter(value =>
+        Number.isFinite(value) &&
+        (series.key !== 'pace' || value > 0)
+      );
+
+    series.min = Math.min(...values);
+    series.max = Math.max(...values);
+
+    const range = Math.max(1, series.max - series.min);
+
+    series.low = series.min - range * 0.1;
+    series.high = series.max + range * 0.1;
+
+    if (series.key === 'pace') {
+      series.y = value =>
+        padding.top +
+        ((value - series.low) / (series.high - series.low)) *
+        chartHeight;
+    } else {
+      series.y = value =>
+        padding.top +
+        ((series.high - value) / (series.high - series.low)) *
+        chartHeight;
+    }
+  });
+
+  // Подсветка участков, где ЧСС попадает в заданный диапазон.
+  const zone = getHeartRateZone();
+  const heartRateAvailable = profile.some(point =>
+    Number.isFinite(point.heartRate)
+  );
+
+  if (zone && heartRateAvailable) {
+    ctx.fillStyle = 'rgba(224, 82, 96, 0.13)';
+
+    let zoneStart = null;
+    let previousX = null;
+
+    profile.forEach(point => {
+      const inZone =
+        Number.isFinite(point.heartRate) &&
+        point.heartRate >= zone.min &&
+        point.heartRate <= zone.max;
+
+      const currentX = x(point.distance);
+
+      if (inZone) {
+        if (zoneStart === null) {
+          zoneStart = currentX;
+        }
+
+        previousX = currentX;
+      } else if (zoneStart !== null) {
+        ctx.fillRect(
+          zoneStart,
+          padding.top,
+          Math.max(2, previousX - zoneStart),
+          chartHeight
+        );
+
+        zoneStart = null;
+        previousX = null;
+      }
+    });
+
+    if (zoneStart !== null) {
+      ctx.fillRect(
+        zoneStart,
+        padding.top,
+        Math.max(2, previousX - zoneStart),
+        chartHeight
+      );
+    }
+  }
+
+  // Сетка.
+  ctx.strokeStyle = '#ececf1';
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.top + chartHeight * i / 4;
+
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(width - padding.right, y);
+    ctx.stroke();
+  }
+
+  // Подписи расстояния.
+  ctx.font = '11px DM Sans, sans-serif';
+  ctx.fillStyle = '#85858e';
+  ctx.textBaseline = 'top';
+
+  ctx.textAlign = 'left';
+  ctx.fillText(
+    '0 км',
+    padding.left,
+    height - padding.bottom + 9
+  );
+
+  ctx.textAlign = 'right';
+  ctx.fillText(
+    totalDistance.toFixed(2) + ' км',
+    width - padding.right,
+    height - padding.bottom + 9
+  );
+
+  // Заливка профиля высоты.
+  const elevation = active.find(
+    series => series.key === 'elevation'
+  );
+
+  if (elevation) {
+    const values = profile.filter(
+      point => Number.isFinite(point.elevation)
+    );
+
+    if (values.length > 1) {
+      ctx.beginPath();
+
+      values.forEach((point, index) => {
+        const px = x(point.distance);
+        const py = elevation.y(point.elevation);
+
+        if (index === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      });
+
+      ctx.lineTo(
+        x(values[values.length - 1].distance),
+        height - padding.bottom
+      );
+
+      ctx.lineTo(
+        x(values[0].distance),
+        height - padding.bottom
+      );
+
+      ctx.closePath();
+
+      const gradient = ctx.createLinearGradient(
+        0,
+        padding.top,
+        0,
+        height - padding.bottom
+      );
+
+      gradient.addColorStop(
+        0,
+        'rgba(0, 160, 226, 0.25)'
+      );
+
+      gradient.addColorStop(
+        1,
+        'rgba(0, 160, 226, 0.015)'
+      );
+
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    }
+  }
+
+  // Линии показателей.
+  active.forEach(series => {
+    const values = profile.filter(point =>
+      Number.isFinite(point[series.key]) &&
+      (series.key !== 'pace' || point.pace > 0)
+    );
+
+    if (values.length < 2) return;
+
+    ctx.beginPath();
+
+    values.forEach((point, index) => {
+      const px = x(point.distance);
+      const py = series.y(point[series.key]);
+
+      if (index === 0) {
+        ctx.moveTo(px, py);
+      } else {
+        ctx.lineTo(px, py);
+      }
+    });
+
+    ctx.strokeStyle = series.color;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  });
+
+  elevationChartPoints = profile.map(point => ({
+    x: x(point.distance),
+    ...point
+  }));
+
+  chartState = {
+    profile,
+    active,
+    x,
+    width,
+    height,
+    padding,
+    chartHeight,
+    totalDistance
+  };
+
+  updateHeartRateZoneStatus();
+}
+
+
+// ==========================================
+// КРУЖКИ-ИНДИКАТОРЫ ПРИ НАВЕДЕНИИ
+// ==========================================
+
+function drawHoverMarkers(mouseX) {
+  if (!chartState || !elevationChartPoints.length) return;
+
+  const canvas = $('elevationChart');
+  const ctx = canvas.getContext('2d');
+  const {
+    profile,
+    active,
+    x,
+    height,
+    padding,
+    chartHeight
+  } = chartState;
+
+  // Находим ближайшую запись по дистанции.
+  let closest = elevationChartPoints[0];
+
+  for (const point of elevationChartPoints) {
+    if (
+      Math.abs(point.x - mouseX) <
+      Math.abs(closest.x - mouseX)
+    ) {
+      closest = point;
+    }
+  }
+
+  const markerX = closest.x;
+
+  // Вертикальная линия-указатель.
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.moveTo(markerX, padding.top);
+  ctx.lineTo(markerX, height - padding.bottom);
+
+  ctx.strokeStyle = 'rgba(32, 35, 44, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const markerValues = [];
+
+  // Ищем ближайшую доступную точку каждой линии.
+  active.forEach(series => {
+    let nearest = null;
+    let nearestDifference = Infinity;
+
+    profile.forEach(point => {
+      const value = point[series.key];
+
+      if (
+        !Number.isFinite(value) ||
+        (series.key === 'pace' && value <= 0)
+      ) {
+        return;
+      }
+
+      const difference = Math.abs(x(point.distance) - markerX);
+
+      if (difference < nearestDifference) {
+        nearestDifference = difference;
+        nearest = point;
+      }
+    });
+
+    if (!nearest) return;
+
+    const value = nearest[series.key];
+    const markerY = series.y(value);
+
+    // Белая обводка.
+    ctx.beginPath();
+    ctx.arc(markerX, markerY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    // Цветной центр.
+    ctx.beginPath();
+    ctx.arc(markerX, markerY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = series.color;
+    ctx.fill();
+
+    markerValues.push({
+      key: series.key,
+      value
+    });
+  });
+
+  ctx.restore();
+
+  const lines = [];
+
+  if (Number.isFinite(closest.elevation)) {
+    lines.push(
+      'Высота ' + Math.round(closest.elevation) + ' м'
+    );
+  }
+
+  if (Number.isFinite(closest.heartRate)) {
+    lines.push(
+      'ЧСС ' + Math.round(closest.heartRate) + ' уд/мин'
+    );
+  }
+
+  if (Number.isFinite(closest.pace)) {
+    lines.push(
+      'Темп ' + formatPace(closest.pace)
+    );
+  }
+
+  const tooltip = $('elevationTooltip');
+
+  tooltip.textContent =
+    closest.distance.toFixed(2) + ' км · ' + lines.join(' · ');
+
+  tooltip.style.left =
+    Math.max(80, Math.min(chartState.width - 80, markerX)) + 'px';
+
+  tooltip.style.top = '12px';
+  tooltip.style.display = 'block';
+}
+
+
+// ==========================================
+// СОБЫТИЯ ГРАФИКА
+// ==========================================
+
+$('elevationChart').addEventListener('pointermove', event => {
+  if (!elevationChartPoints.length || !chartState) return;
+
+  const rect = $('elevationChart').getBoundingClientRect();
+  const mouseX = event.clientX - rect.left;
+
+  // Сначала восстанавливаем график, затем рисуем кружки поверх.
+  renderElevationChart();
+  drawHoverMarkers(mouseX);
+});
+
+$('elevationChart').addEventListener('pointerleave', () => {
+  $('elevationTooltip').style.display = 'none';
+  renderElevationChart();
+});
+
+[
+  'toggleElevation',
+  'toggleHeartRate',
+  'togglePace',
+  'hrZoneMin',
+  'hrZoneMax'
+].forEach(id => {
+  $(id).addEventListener('input', renderElevationChart);
+});
+
+window.addEventListener('resize', renderElevationChart);
+
+
+// ==========================================
+// ОТРИСОВКА МАРШРУТА НА КАРТЕ
+// ==========================================
+
+function drawCurrentRoute(fitBounds = true) {
+  if (points.length < 2) {
+    if (routeLine) {
+      map.removeLayer(routeLine);
+      routeLine = null;
+    }
+
+    updateStats();
+    renderElevationChart();
+    return;
+  }
+
+  const coordinates = points.map(point => [
+    point.lat,
+    point.lon
+  ]);
+
+  if (routeLine) {
+    routeLine.setLatLngs(coordinates);
+  } else {
+    routeLine = L.polyline(coordinates, {
+      color: '#00a0e2',
+      weight: 5,
+      opacity: 0.9
+    }).addTo(map);
+  }
+
+  if (fitBounds) {
+    map.fitBounds(routeLine.getBounds(), {
+      padding: [35, 35]
+    });
+  }
+
+  updateStats();
+  renderElevationChart();
+}
+
+
+// ==========================================
+// РЕЖИМ РИСОВАНИЯ МЫШЬЮ
+// ==========================================
+
+const mapContainer = map.getContainer();
+
+function finishDrawing() {
+  drawing = false;
+  activePointer = null;
+
+  map.dragging.enable();
+  mapContainer.style.touchAction = '';
+
+  $('drawButton').textContent = 'Нарисовать маршрут';
+
+  $('mapMessage').textContent =
+    'Построение завершено. Маршрут можно сохранить.';
+
+  drawCurrentRoute();
+}
+
+$('drawButton').addEventListener('click', () => {
+  if (drawing) {
+    finishDrawing();
+    return;
+  }
+
+  chartRecords = [];
+
+  drawing = true;
+  map.dragging.disable();
+  mapContainer.style.touchAction = 'none';
+
+  $('drawButton').textContent = 'Завершить построение';
+
+  $('mapMessage').textContent =
+    'Зажмите левую кнопку мыши и ведите курсор по дороге.';
+
+  renderElevationChart();
+});
+
+mapContainer.addEventListener('pointerdown', event => {
+  if (!drawing) return;
+
+  if (event.target.closest('.leaflet-control')) return;
+
+  if (event.pointerType === 'mouse' && event.button !== 0) {
+    return;
+  }
+
+  event.preventDefault();
+
+  activePointer = event.pointerId;
+
+  mapContainer.setPointerCapture(event.pointerId);
+
+  const latlng = map.mouseEventToLatLng(event);
+
+  points.push({
+    lat: latlng.lat,
+    lon: latlng.lng,
+    ele: null
+  });
+
+  drawCurrentRoute(false);
+});
+
+mapContainer.addEventListener('pointermove', event => {
+  if (!drawing || activePointer !== event.pointerId) return;
+
+  event.preventDefault();
+
+  const latlng = map.mouseEventToLatLng(event);
+
+  const newPoint = {
+    lat: latlng.lat,
+    lon: latlng.lng,
+    ele: null
+  };
+
+  const lastPoint = points[points.length - 1];
+
+  if (!lastPoint) return;
+
+  const lastPixel = map.latLngToContainerPoint([
+    lastPoint.lat,
+    lastPoint.lon
+  ]);
+
+  const newPixel = map.latLngToContainerPoint([
+    newPoint.lat,
+    newPoint.lon
+  ]);
+
+  if (lastPixel.distanceTo(newPixel) < 3) return;
+
+  points.push(newPoint);
+
+  drawCurrentRoute(false);
+});
+
+function stopDrawingStroke(event) {
+  if (activePointer !== event.pointerId) return;
+
+  activePointer = null;
+
+  if (mapContainer.hasPointerCapture(event.pointerId)) {
+    mapContainer.releasePointerCapture(event.pointerId);
+  }
+
+  $('mapMessage').textContent =
+    'Можно продолжить рисование или завершить маршрут.';
+}
+
+mapContainer.addEventListener('pointerup', stopDrawingStroke);
+mapContainer.addEventListener('pointercancel', stopDrawingStroke);
+
+
+// ==========================================
+// ОТМЕНА ПОСЛЕДНЕЙ ТОЧКИ
+// ==========================================
+
+$('undoButton').addEventListener('click', () => {
+  if (!points.length) return;
+
+  points.pop();
+
+  drawCurrentRoute();
+
+  $('mapMessage').textContent =
+    'Последняя точка маршрута отменена.';
+});
+
+
+// ==========================================
+// БИБЛИОТЕКА МАРШРУТОВ
+// ==========================================
+
+function renderSavedRoutes() {
+  $('routeCount').textContent = savedRoutes.length;
+  $('statRoutes').textContent = savedRoutes.length;
+
+  const container = $('savedRoutes');
+
+  if (!savedRoutes.length) {
+    container.innerHTML =
+      '<div class="route-empty">Пока нет сохранённых маршрутов.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  savedRoutes.forEach((route, index) => {
+    const item = document.createElement('div');
+    item.className = 'saved-route';
+
+    const info = document.createElement('div');
+
+    const name = document.createElement('strong');
+    const details = document.createElement('small');
+
+    name.textContent = route.name;
+
+    details.textContent =
+      route.distance.toFixed(2) + ' км · набор ' +
+      route.ascent + ' м · ' +
+      route.points.length + ' точек';
+
+    info.append(name, details);
+
+    const actions = document.createElement('div');
+    actions.className = 'route-actions';
+
+    const showButton = document.createElement('button');
+    showButton.className = 'route-button secondary';
+    showButton.textContent = 'Показать';
+
+    showButton.addEventListener('click', () => {
+      if (drawing) finishDrawing();
+
+      chartRecords = [];
+      points = route.points.map(point => ({ ...point }));
+
+      $('mapMessage').textContent = route.name;
+
+      drawCurrentRoute();
+
+      $('statDistance').textContent =
+        route.distance.toFixed(2);
+
+      $('statElevation').textContent = route.ascent;
+    });
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'route-button secondary';
+    deleteButton.textContent = 'Удалить';
+
+    deleteButton.addEventListener('click', () => {
+      savedRoutes.splice(index, 1);
+
+      localStorage.setItem(
+        'kikasRoutes',
+        JSON.stringify(savedRoutes)
+      );
+
+      renderSavedRoutes();
+    });
+
+    actions.append(showButton, deleteButton);
+    item.append(info, actions);
+
+    container.append(item);
+  });
+}
+
+
+// ==========================================
+// ИМПОРТ FIT
+// ==========================================
+
+$('fitUploadButton').addEventListener('click', () => {
+  $('fitInput').click();
+});
+
+$('fitInput').addEventListener('change', async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    const FitParser = await window.fitParserReady;
+
+    if (!FitParser) {
+      throw new Error(
+        'Не загрузился FIT-декодер. Проверьте подключение к интернету.'
+      );
+    }
+
+    const parser = new FitParser({
+      force: false,
+      mode: 'list',
+      speedUnit: 'm/s',
+      lengthUnit: 'm'
+    });
+
+    const data = await parser.parseAsync(
+      await file.arrayBuffer()
+    );
+
+    const records = (data.records || []).filter(record =>
+      record && record.timestamp
+    );
+
+    if (records.length < 2) {
+      throw new Error(
+        'В FIT не найдено достаточно записей тренировки.'
+      );
+    }
+
+    const numeric = value =>
+      typeof value === 'number' && Number.isFinite(value)
+        ? value
+        : null;
+
+    chartRecords = records.map(record => {
+      const speed = numeric(
+        record.enhanced_speed ?? record.speed
+      );
+
+      const distance = numeric(record.distance);
+
+      const altitude = numeric(
+        record.enhanced_altitude ?? record.altitude
+      );
+
+      const heartRate = numeric(record.heart_rate);
+
+      const lat = numeric(record.position_lat);
+      const lon = numeric(record.position_long);
+
+      return {
+        lat: lat !== null && Math.abs(lat) <= 90 ? lat : null,
+        lon: lon !== null && Math.abs(lon) <= 180 ? lon : null,
+
+        ele: altitude,
+
+        hr: heartRate !== null && heartRate > 0
+          ? heartRate
+          : null,
+
+        pace: speed !== null && speed > 0.2 && 1000 / speed <= 1200
+          ? 1000 / speed
+          : null,
+
+        distanceKm: distance !== null && distance >= 0
+          ? distance / 1000
+          : null,
+
+        timestamp: record.timestamp
+      };
+    });
+
+    // Заполняем расстояние, если отдельные записи его не содержат.
+    let lastDistance = 0;
+
+    chartRecords.forEach((point, index) => {
+      if (Number.isFinite(point.distanceKm)) {
+        lastDistance = point.distanceKm;
+        return;
+      }
+
+      if (index > 0) {
+        const previous = chartRecords[index - 1];
+
+        if (
+          Number.isFinite(previous.lat) &&
+          Number.isFinite(previous.lon) &&
+          Number.isFinite(point.lat) &&
+          Number.isFinite(point.lon)
+        ) {
+          lastDistance += distanceBetween(previous, point);
+        }
+      }
+
+      point.distanceKm = lastDistance;
+    });
+
+    // Отдельно формируем GPS-точки для карты.
+    points = chartRecords
+      .filter(point =>
+        Number.isFinite(point.lat) &&
+        Number.isFinite(point.lon)
+      )
+      .map(point => ({ ...point }));
+
+    $('mapMessage').textContent =
+      'Загружен FIT: ' + file.name;
+
+    $('toggleElevation').checked =
+      chartRecords.some(point => Number.isFinite(point.ele));
+
+    $('toggleHeartRate').checked =
+      chartRecords.some(point => Number.isFinite(point.hr));
+
+    $('togglePace').checked =
+      chartRecords.some(point => Number.isFinite(point.pace));
+
+    if (points.length >= 2) {
+      drawCurrentRoute();
+    } else {
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+
+      updateStats();
+      renderElevationChart();
+
+      $('mapMessage').textContent =
+        'FIT загружен. В файле нет достаточного количества GPS-координат для карты.';
+    }
+
+    renderElevationChart();
+
+    const missing = [];
+
+    if (!$('toggleElevation').checked) missing.push('высота');
+    if (!$('toggleHeartRate').checked) missing.push('ЧСС');
+    if (!$('togglePace').checked) missing.push('темп');
+
+    if (missing.length) {
+      $('elevationHint').textContent =
+        'FIT загружен, но не найдены данные: ' +
+        missing.join(', ') + '.';
+    }
+
+  } catch (error) {
+    console.error('FIT import error:', error);
+
+    alert(
+      'Не удалось загрузить FIT: ' +
+      (error.message || error)
+    );
+  }
+
+  event.target.value = '';
+});
+
+
+// ==========================================
+// ЗАГРУЗКА GPX
+// ==========================================
+
+$('uploadButton').addEventListener('click', () => {
+  $('gpxInput').click();
+});
+
+$('gpxInput').addEventListener('change', async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    if (drawing) finishDrawing();
+
+    chartRecords = [];
+
+    const xmlText = await file.text();
+
+    const xml = new DOMParser().parseFromString(
+      xmlText,
+      'application/xml'
+    );
+
+    if (xml.querySelector('parsererror')) {
+      throw new Error('Некорректный GPX-файл');
+    }
+
+    let elements = Array.from(
+      xml.getElementsByTagName('trkpt')
+    );
+
+    if (!elements.length) {
+      elements = Array.from(
+        xml.getElementsByTagName('rtept')
+      );
+    }
+
+    points = elements.map(element => {
+      const elevation =
+        element.getElementsByTagName('ele')[0];
+
+      return {
+        lat: Number(element.getAttribute('lat')),
+        lon: Number(element.getAttribute('lon')),
+
+        ele: elevation
+          ? Number(elevation.textContent)
+          : null
+      };
+    }).filter(point =>
+      Number.isFinite(point.lat) &&
+      Number.isFinite(point.lon)
+    );
+
+    if (points.length < 2) {
+      throw new Error(
+        'В GPX недостаточно точек маршрута.'
+      );
+    }
+
+    $('mapMessage').textContent =
+      'Загружен файл: ' + file.name;
+
+    drawCurrentRoute();
+
+    const stats = calculateStats(points);
+
+    $('statDistance').textContent =
+      stats.distance.toFixed(2);
+
+    $('statElevation').textContent = stats.ascent;
+
+    $('toggleElevation').checked =
+      points.some(point => Number.isFinite(point.ele));
+
+    $('toggleHeartRate').checked = false;
+    $('togglePace').checked = false;
+
+    renderElevationChart();
+
+  } catch (error) {
+    console.error('GPX import error:', error);
+
+    alert(
+      'Не удалось загрузить GPX: ' + error.message
+    );
+  }
+
+  event.target.value = '';
+});
+
+
+// ==========================================
+// ОЧИСТКА КАРТЫ
+// ==========================================
+
+$('clearButton').addEventListener('click', () => {
+  if (drawing) finishDrawing();
+
+  points = [];
+  chartRecords = [];
+
+  if (routeLine) {
+    map.removeLayer(routeLine);
+    routeLine = null;
+  }
+
+  $('mapMessage').textContent = 'Карта очищена.';
+
+  $('currentDistance').textContent = '—';
+  $('currentAscent').textContent = '—';
+  $('currentPoints').textContent = '0';
+
+  $('statDistance').textContent = '—';
+  $('statElevation').textContent = '—';
+
+  $('saveButton').disabled = true;
+  $('undoButton').disabled = true;
+
+  renderElevationChart();
+});
+
+
+// ==========================================
+// СОХРАНЕНИЕ МАРШРУТА
+// ==========================================
+
+$('saveButton').addEventListener('click', () => {
+  if (points.length < 2) return;
+
+  const name = prompt(
+    'Название маршрута:',
+    'Мой маршрут'
+  );
+
+  if (!name || !name.trim()) return;
+
+  const stats = calculateStats(points);
+
+  savedRoutes.push({
+    name: name.trim(),
+    distance: stats.distance,
+    ascent: stats.ascent,
+    points: points.map(point => ({ ...point }))
+  });
+
+  localStorage.setItem(
+    'kikasRoutes',
+    JSON.stringify(savedRoutes)
+  );
+
+  $('statDistance').textContent =
+    stats.distance.toFixed(2);
+
+  $('statElevation').textContent = stats.ascent;
+
+  renderSavedRoutes();
+
+  alert('Маршрут сохранён в библиотеку.');
+});
+
+
+// ==========================================
+// ПЕРВИЧНАЯ ЗАГРУЗКА
+// ==========================================
+
+renderSavedRoutes();
+updateStats();
+renderElevationChart();
+
+</script>
+
+</body>
+</html>

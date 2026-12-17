@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="ru,ua,en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Run_Analisys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="run-academy-logo.png" alt="Run Academy">
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+         <a class="nav-link active" href="index.html">
+            Обзор
+          </a>
+          
+          <a class="nav-link" href="workouts.html">
+            Тренировки
+          </a>
+        <a class="nav-link" href="analytics.html">Аналитика</a>
+        <a class="nav-link" href="routes.html">Маршруты</a>
+        <a class="nav-link" href="history.html">История</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="goal-card">
+          <div class="goal-title">MAIN MISSION</div>
+          <div class="goal-name">Krakow Half Marathon</div>
+          <div class="goal-date">OCTOBER 2027</div>
+          <div class="goal-line"><span></span></div>
+          <div class="goal-caption">Путь к старту продолжается</div>
+        </div>
+        <div class="profile">
+          <div class="avatar">Y</div>
+          <div>
+            <strong>ATHLETE PROFILE</strong>
+            <small>Personal workspace</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">WORKSPACE <span>/</span> OVERVIEW</div>
+        <div class="top-actions">
+          <span class="live-dot"></span>
+          <span class="sync-label">GARMIN DATA</span>
+          <div class="top-avatar">Y</div>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <div class="eyebrow">PERSONAL PERFORMANCE CENTER</div>
+          <h1>Твой путь.<br><span>Твоя дистанция.</span></h1>
+          <p>Каждая тренировка — ещё один шаг к Кракову.</p>
+        </div>
+        <div class="welcome-art">
+          <div class="art-circle"></div>
+          <div class="art-text">RUN<br>YOUR<br>STORY</div>
+          <div class="art-number">27</div>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <div class="eyebrow">PERFORMANCE SNAPSHOT</div>
+          <h2>Показатели подготовки</h2>
+        </div>
+        <div class="period">ОКТЯБРЬ — НОЯБРЬ 2026</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card accent-card">
+          <div class="stat-top"><span>ОБЪЁМ НОЯБРЯ</span></div>
+          <div class="stat-value">133.7 <small>км</small></div>
+          <div class="stat-bottom"><span class="positive">+20%</span> к октябрю</div>
+          <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top"><span>ТРЕНИРОВКИ</span></div>
+          <div class="stat-value">21 <small>сессия</small></div>
+          <div class="stat-bottom">За ноябрь</div>
+          <div class="stat-decoration">21</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top"><span>СРЕДНИЙ ПУЛЬС</span></div>
+          <div class="stat-value">137 <small>bpm</small></div>
+          <div class="stat-bottom">Среднее по тренировкам</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top"><span>НАБОР ВЫСОТЫ</span></div>
+          <div class="stat-value">669 <small>м</small></div>
+          <div class="stat-bottom">За ноябрь</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel volume-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">TRAINING LOAD</div>
+              <h3>Динамика объёма</h3>
+            </div>
+            <span class="chart-badge">2 MONTHS</span>
+          </div>
+          <div class="chart-placeholder">
+            <div class="chart-y"><span>150</span><span>100</span><span>50</span><span>0</span></div>
+            <div class="chart-area">
+              <div class="grid-lines"><i></i><i></i><i></i><i></i></div>
+              <svg viewBox="0 0 600 190" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#00a0e2" stop-opacity=".25"/>
+                    <stop offset="100%" stop-color="#00a0e2" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 125 C65 105 85 115 145 100 S240 120 300 90 S400 95 450 65 S540 70 600 30 L600 190 L0 190 Z" fill="url(#area)"/>
+                <path d="M0 125 C65 105 85 115 145 100 S240 120 300 90 S400 95 450 65 S540 70 600 30" fill="none" stroke="#00a0e2" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="145" cy="100" r="5" fill="#00a0e2"/>
+                <circle cx="600" cy="30" r="5" fill="#00a0e2"/>
+              </svg>
+              <div class="chart-x"><span>ОКТЯБРЬ</span><span>НОЯБРЬ</span></div>
+            </div>
+          </div>
+          <div class="chart-note">Предварительная сводка. Подробные графики появятся после импорта FIT.</div>
+        </article>
+
+        <article class="panel mission-panel">
+          <div class="eyebrow">THE ROAD AHEAD</div>
+          <h3>Night Krakow<br>ждёт.</h3>
+          <p>Не нужно торопить форму. Нужно строить её.</p>
+          <div class="mission-route">
+            <div class="route-point"></div>
+            <div class="route-line"></div>
+            <div class="route-point finish"></div>
+          </div>
+          <div class="mission-footer"><span>СЕГОДНЯ</span><strong>BUILD THE BASE</strong></div>
+        </article>
+      </section>
+
+      <footer>
+        <span>KAPKAN © 2026–2027</span>
+        <span>BUILT FOR THE LONG RUN</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

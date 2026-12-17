@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренировки | Kikas_Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="run-academy-logo.png" alt="Run Academy">
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link" href="index.html">Обзор</a>
+        <a class="nav-link active" href="workouts.html">Тренировки</a>
+        <a class="nav-link" href="analytics.html">Аналитика</a>
+        <a class="nav-link" href="routes.html">Маршруты</a>
+        <a class="nav-link" href="history.html">История</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="goal-card">
+        <div class="goal-title">MAIN MISSION</div>
+        <div class="goal-name">Krakow 2027</div>
+        <div class="goal-date">THE ROAD AHEAD</div>
+        <div class="goal-line"><span></span></div>
+        <div class="goal-caption">Каждая тренировка имеет значение</div>
+      </div>
+      <div class="profile">
+        <div class="avatar">K</div>
+        <div>
+          <strong>ATHLETE PROFILE</strong>
+          <small>Personal workspace</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">WORKSPACE <span>/</span> TRAINING</div>
+      <div class="top-actions">
+        <span class="live-dot"></span>
+        <span class="sync-label">GARMIN DATA</span>
+        <div class="top-avatar">K</div>
+      </div>
+    </header>
+
+    <section class="page-intro">
+      <div>
+        <div class="eyebrow">YOUR TRAINING JOURNAL</div>
+        <h1>Тренировки<span>.</span></h1>
+        <p>Каждый километр. Каждая работа. Каждый шаг вперёд.</p>
+      </div>
+      <div class="training-count">
+        <span>TRAINING DATABASE</span>
+        <strong>39</strong>
+        <small>активностей в базе*</small>
+      </div>
+    </section>
+
+    <section class="training-overview">
+      <article class="training-mini-card">
+        <span>ПОСЛЕДНИЙ МЕСЯЦ</span>
+        <strong>21</strong>
+        <small>тренировка</small>
+      </article>
+      <article class="training-mini-card">
+        <span>ТИП ТРЕНИРОВОК</span>
+        <strong>Бег</strong>
+        <small>основное направление</small>
+      </article>
+      <article class="training-mini-card">
+        <span>ПЕРИОД</span>
+        <strong>2 месяца</strong>
+        <small>октябрь — ноябрь 2026</small>
+      </article>
+    </section>
+
+    <section class="training-toolbar">
+      <div>
+        <div class="eyebrow">ACTIVITY LOG</div>
+        <h2>Журнал занятий</h2>
+      </div>
+      <div class="training-filters">
+        <select aria-label="Период">
+          <option>Все месяцы</option>
+          <option>Октябрь 2026</option>
+          <option>Ноябрь 2026</option>
+        </select>
+        <select aria-label="Тип тренировки">
+          <option>Все типы</option>
+          <option>Лёгкий бег</option>
+          <option>Интервалы</option>
+          <option>Восстановление</option>
+          <option>Горки</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="training-list">
+      <article class="training-row">
+        <div class="training-date">
+          <strong>02</strong>
+          <span>NOV</span>
+        </div>
+        <div class="training-info">
+          <strong>Nowy Sącz — Long run 40′</strong>
+          <span>Бег · Аэробная работа</span>
+        </div>
+        <div class="training-metric">
+          <strong>6.18 <small>км</small></strong>
+          <span>Дистанция</span>
+        </div>
+        <div class="training-metric">
+          <strong>6:29 <small>/км</small></strong>
+          <span>Средний темп</span>
+        </div>
+        <div class="training-metric">
+          <strong>132 <small>bpm</small></strong>
+          <span>Средний пульс</span>
+        </div>
+        <div class="training-tag easy">AEROBIC</div>
+      </article>
+
+      <article class="training-row placeholder-row">
+        <div class="training-date">
+          <strong>—</strong>
+          <span>FIT</span>
+        </div>
+        <div class="training-info">
+          <strong>Остальные тренировки</strong>
+          <span>Появятся после подключения архивов FIT</span>
+        </div>
+        <div class="training-info">
+          <span>18 занятий октября</span>
+          <span>20 занятий первой страницы ноября</span>
+        </div>
+        <div class="training-tag pending">IMPORT</div>
+      </article>
+    </section>
+
+    <div class="data-notice">
+      <div>
+        <strong>Garmin data integration</strong>
+        <p>Сейчас отображается предварительная информация. После импорта FIT-файлов журнал будет заполнен реальными тренировками.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Kikas_Run © 2026–2027</span>
+      <span>BUILT FOR THE LONG RUN</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аналитика | Kikas_Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="run-academy-logo.png" alt="Run Academy">
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link" href="index.html">Обзор</a>
+        <a class="nav-link" href="workouts.html">Тренировки</a>
+        <a class="nav-link active" href="analytics.html">Аналитика</a>
+        <a class="nav-link" href="routes.html">Маршруты</a>
+        <a class="nav-link" href="history.html">История</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="goal-card">
+        <div class="goal-title">MAIN MISSION</div>
+        <div class="goal-name">Krakow 2027</div>
+        <div class="goal-date">THE ROAD AHEAD</div>
+        <div class="goal-line"><span></span></div>
+        <div class="goal-caption">Каждая тренировка имеет значение</div>
+      </div>
+      <div class="profile">
+        <div class="avatar">K</div>
+        <div>
+          <strong>ATHLETE PROFILE</strong>
+          <small>Personal workspace</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">WORKSPACE <span>/</span> ANALYTICS</div>
+      <div class="top-actions">
+        <span class="live-dot"></span>
+        <span class="sync-label">PERFORMANCE DATA</span>
+        <div class="top-avatar">K</div>
+      </div>
+    </header>
+
+    <section class="page-intro">
+      <div>
+        <div class="eyebrow">PERFORMANCE INTELLIGENCE</div>
+        <h1>Аналитика<span>.</span></h1>
+        <p>Цифры показывают направление. Динамика показывает результат.</p>
+      </div>
+      <div class="analytics-period">
+        <span>ANALYSIS PERIOD</span>
+        <strong>2026 / 2027</strong>
+        <small>История подготовки</small>
+      </div>
+    </section>
+
+    <section class="analytics-kpis">
+      <article class="analytics-kpi brand-kpi">
+        <div class="kpi-top">
+          <span>ТРЕНИРОВОЧНЫЙ ОБЪЁМ</span>
+        </div>
+        <strong>—</strong>
+        <small>Будет рассчитан после импорта FIT</small>
+      </article>
+
+      <article class="analytics-kpi blue-kpi">
+        <div class="kpi-top">
+          <span>СРЕДНИЙ ТЕМП</span>
+        </div>
+        <strong>—</strong>
+        <small>По выбранному периоду</small>
+      </article>
+
+      <article class="analytics-kpi green-kpi">
+        <div class="kpi-top">
+          <span>СРЕДНИЙ ПУЛЬС</span>
+        </div>
+        <strong>—</strong>
+        <small>С учётом типа активности</small>
+      </article>
+
+      <article class="analytics-kpi orange-kpi">
+        <div class="kpi-top">
+          <span>НАБОР ВЫСОТЫ</span>
+        </div>
+        <strong>—</strong>
+        <small>Суммарный подъём</small>
+      </article>
+    </section>
+
+    <section class="analytics-main-grid">
+      <article class="panel analytics-chart-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">TRAINING LOAD</div>
+            <h2>Объём тренировок</h2>
+          </div>
+          <span class="chart-period">ПО МЕСЯЦАМ</span>
+        </div>
+        <div class="chart-placeholder analytics-chart">
+          <strong>График тренировочного объёма</strong>
+          <p>Здесь появится динамика дистанции, времени и количества занятий.</p>
+          <span>ОЖИДАЕТ ИМПОРТА FIT</span>
+        </div>
+      </article>
+
+      <article class="panel analytics-side-panel">
+        <div class="eyebrow">HEART RATE</div>
+        <h2>Пульсовая динамика</h2>
+        <div class="metric-placeholder">
+          <strong>— bpm</strong>
+          <span>Средний пульс за период</span>
+        </div>
+        <p>Сравнение пульса при сопоставимой нагрузке и темпе.</p>
+      </article>
+    </section>
+
+    <section class="analytics-secondary-grid">
+      
+<article class="panel power-panel">
+   <div class="panel-heading">
+     <div>
+       <div class="eyebrow">RUNNING POWER</div>
+       <h2>Беговая мощность</h2>
+     </div>
+     <span class="chart-period">WATTS</span>
+   </div>
+ 
+   <div class="power-content">
+     <div class="power-value">
+       <span class="power-symbol">W</span>
+       <div>
+         <strong>—</strong>
+         <small>Средняя мощность, Вт</small>
+       </div>
+     </div>
+ 
+     <div class="power-description">
+       Анализ механической нагрузки, эффективности бега
+       и изменения мощности на протяжении тренировки.
+     </div>
+ 
+     <div class="power-line">
+       <span></span>
+     </div>
+     <small class="power-caption">ДАННЫЕ ПОЯВЯТСЯ ПОСЛЕ ИМПОРТА FIT</small>
+   </div>
+ </article>
+ 
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">RUNNING DYNAMICS</div>
+            <h2>Беговая динамика</h2>
+          </div>
+          <span class="chart-period">GARMIN METRICS</span>
+        </div>
+        <div class="dynamics-list">
+          <div><span>Каденс</span><strong>— spm</strong></div>
+          <div><span>Длина шага</span><strong>— м</strong></div>
+          <div><span>Контакт с землёй</span><strong>— мс</strong></div>
+          <div><span>Вертикальные колебания</span><strong>— см</strong></div>
+        </div>
+      </article>
+    </section>
+
+    
+<section class="panel discipline-panel">
+   <div class="eyebrow">MULTISPORT PERFORMANCE</div>
+   <h2>Спортивные направления</h2>
+ 
+   <div class="discipline-cards">
+ 
+     <article class="discipline-card run-discipline">
+       <div class="discipline-info">
+         <span>01 / DISCIPLINE</span>
+         <strong>Бег</strong>
+         <small>Активное направление</small>
+       </div>
+     </article>
+ 
+     <article class="discipline-card swim-discipline">
+       <div class="discipline-info">
+         <span>02 / DISCIPLINE</span>
+         <strong>Плавание</strong>
+         <small>Будущее направление</small>
+       </div>
+     </article>
+ 
+     
+     <article class="discipline-card bike-discipline">
+      <div class="discipline-info">
+        <span>03 / DISCIPLINE</span>
+        <strong>Велосипед</strong>
+        <small>Будущее направление</small>
+      </div>
+    </article>
+ 
+ 
+     <article class="discipline-card tri-discipline">
+       <div class="discipline-info">
+         <span>04 / DISCIPLINE</span>
+         <strong>Триатлон</strong>
+         <small>Объединённая подготовка</small>
+       </div>
+     </article>
+ 
+   </div>
+ </section>
+ 
+
+    <div class="data-notice">
+      <div>
+        <strong>Аналитика пока не подключена к реальным данным</strong>
+        <p>Показатели будут рассчитаны по исходным FIT-файлам. Никаких выдуманных графиков и условного прогресса — только фактическая статистика.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Kikas_Run © 2026–2027</span>
+      <span>BUILT FOR THE LONG RUN</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

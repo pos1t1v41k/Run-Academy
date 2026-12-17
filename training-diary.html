@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Kikas_Run — Training Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root{--diary-bg:#f4f6fb;--diary-border:#edf0f5}
+    body{background:var(--diary-bg)}
+    .main{padding-bottom:20px}
+    .diary-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 0 20px}
+    .diary-header h1{font:800 clamp(28px,3vw,39px)/1.12 Manrope,sans-serif;letter-spacing:-1.5px;margin:7px 0 6px}
+    .diary-header h1 span{color:var(--accent-strong)}
+    .diary-header p{color:var(--muted);font-size:13px}
+    .header-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:10px 14px;font:700 11px "DM Sans",sans-serif;cursor:pointer;transition:.18s}
+    .btn:hover{border-color:#9fd3ee;color:var(--accent-strong)}
+    .btn.primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+    .btn.primary:hover{background:#006a9a}
+    .btn.soft{background:var(--accent-soft);border-color:#d8edf8;color:var(--accent-strong)}
+    .btn.danger{color:#bd4a58}
+    .profile-strip{display:flex;align-items:center;gap:12px;padding:14px 17px;background:#fff;border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);margin-bottom:20px}
+    .profile-initial{width:39px;height:39px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font:800 15px Manrope}
+    .profile-meta{min-width:0;flex:1}
+    .profile-meta strong{display:block;font:800 13px Manrope}
+    .profile-meta small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .profile-strip select,.field input,.field select,.field textarea,.profile-select{border:1px solid var(--border);background:#fff;border-radius:9px;padding:10px 12px;color:var(--text);font:500 12px "DM Sans",sans-serif;outline:none;min-width:0}
+    .profile-strip select{min-width:190px}
+    .profile-strip select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent-strong)}
+    .tabs{display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#ebeef5;border-radius:12px;margin-bottom:19px}
+    .tab{border:0;background:transparent;color:#81879a;padding:10px 13px;border-radius:9px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+    .tab.active{background:#fff;color:var(--accent-strong);box-shadow:0 2px 8px #2529410d}
+    .view{display:none}.view.active{display:block}
+    .section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:25px 0 14px}
+    .section-title h2{font:800 20px Manrope;letter-spacing:-.5px;margin-top:5px}
+    .section-title p{color:var(--muted);font-size:11px;margin-top:5px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:17px 18px;box-shadow:var(--shadow);min-height:112px}
+    .kpi label{display:block;color:#9298aa;font-size:9px;font-weight:800;letter-spacing:1px}
+    .kpi strong{display:block;font:800 27px Manrope;letter-spacing:-1px;margin:11px 0 3px}
+    .kpi small{color:var(--muted);font-size:10px}
+    .two-col{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:16px;margin-top:16px}
+    .panel{background:#fff;border:1px solid var(--border);border-radius:17px;padding:20px;box-shadow:var(--shadow);min-width:0}
+    .panel h3{font:800 15px Manrope;margin:4px 0 14px}
+    .muted{color:var(--muted)}
+    .empty{padding:25px 15px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #dfe2eb;border-radius:12px;background:#fcfcfe}
+    .list{display:grid;gap:9px}
+    .item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px}
+    .item-date{width:43px;min-width:43px;text-align:center;padding:7px 3px;border-radius:9px;background:var(--accent-soft);color:var(--accent-strong)}
+    .item-date b{display:block;font:800 18px Manrope;line-height:1}
+    .item-date small{font-size:9px;font-weight:800}
+    .item-main{flex:1;min-width:0}
+    .item-main strong{display:block;font-size:12px}
+    .item-main small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.45}
+    .status{font-size:9px;font-weight:800;padding:6px 8px;border-radius:20px;white-space:nowrap;background:#e6f4fc;color:var(--accent-strong)}
+    .status.done{background:#e5f8ef;color:#16845d}
+    .status.missed{background:#fff0f0;color:#bd4a58}
+    .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .calendar-toolbar strong{font:800 17px Manrope}
+    .calendar-nav{display:flex;gap:6px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .weekday{text-align:center;color:#969bad;font-size:9px;font-weight:800;padding:7px 0}
+    .day{min-height:92px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;cursor:pointer;transition:.15s;min-width:0}
+    .day:hover{border-color:#9fd3ee}
+    .day.outside{background:#fafbfc;color:#b8bdc9}
+    .day.today{border-color:var(--accent-strong);box-shadow:inset 0 0 0 1px var(--accent-strong)}
+    .day.selected{background:#f1f9fe;border-color:#9fd3ee}
+    .day-num{font-size:10px;font-weight:800}
+    .day-event{font-size:9px;line-height:1.3;padding:4px 5px;border-radius:5px;background:#e6f4fc;color:#006a9a;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .day-event.race{background:#e6f4fc;color:#006a9a}
+    .day-event.done{background:#e5f8ef;color:#16845d}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:10px;font-weight:800;color:#858b9f;letter-spacing:.35px}
+    .field input,.field select,.field textarea{width:100%}
+    .field textarea{min-height:76px;resize:vertical}
+    .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+    .inline-form{margin-bottom:15px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:620px}
+    th{text-align:left;color:#9298aa;font-size:9px;letter-spacing:.8px;padding:11px;border-bottom:1px solid var(--border)}
+    td{padding:12px 11px;border-bottom:1px solid #f1f2f6;font-size:11px;vertical-align:middle}
+    tr:last-child td{border-bottom:0}
+    .table-actions{display:flex;gap:6px}
+    .text-btn{border:0;background:none;color:var(--accent-strong);font:700 10px "DM Sans";cursor:pointer}
+    .text-btn.danger{color:#bd4a58}
+    .cycle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    .cycle-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px}
+    .cycle-card .eyebrow{margin-bottom:8px}
+    .cycle-card strong{display:block;font:800 14px Manrope}
+    .cycle-card small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
+    .progress{height:5px;background:#e6f4fc;border-radius:8px;margin-top:13px;overflow:hidden}
+    .progress span{display:block;height:100%;background:var(--accent-strong);border-radius:8px}
+    .modal-backdrop{position:fixed;inset:0;background:#20243a66;display:none;align-items:center;justify-content:center;padding:18px;z-index:1000}
+    .modal-backdrop.open{display:flex}
+    .modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:23px;box-shadow:0 25px 70px #17172a33}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .modal-head h3{font:800 19px Manrope}
+    .close{border:0;background:#f2f3f7;border-radius:8px;height:30px;padding:0 12px;cursor:pointer;color:#70768a;font:700 11px "DM Sans",sans-serif}
+    .help{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid #7fbfe3;color:var(--accent-strong);border-radius:50%;font-size:10px;font-weight:800;cursor:help;margin-left:4px}
+    .note{padding:13px 15px;border-radius:11px;background:#f1f9fe;border:1px solid #d8edf8;color:#69748a;font-size:11px;line-height:1.55;margin-top:13px}
+    .backup-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .backup-row:last-child{border-bottom:0}
+    .backup-row strong{display:block;font-size:12px}
+    .backup-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .hidden{display:none!important}
+    @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
+    @media(max-width:800px){.main{padding:0 18px}}
+    @media(max-width:620px){.diary-header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions .btn{flex:1}.profile-strip{flex-wrap:wrap}.profile-strip select{width:100%}.tabs{overflow-x:auto;flex-wrap:nowrap}.tab{white-space:nowrap}.calendar-grid{gap:3px}.day{min-height:70px;padding:5px}.day-event{font-size:8px;padding:3px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.cycle-grid{grid-template-columns:1fr}.kpi{padding:14px}.kpi strong{font-size:23px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="run-academy-logo.png" alt="Run Academy">
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link" href="index.html">Обзор</a>
+        <a class="nav-link" href="workouts.html">Тренировки</a>
+        <a class="nav-link" href="analytics.html">Аналитика</a>
+        <a class="nav-link" href="routes.html">Маршруты</a>
+        <a class="nav-link active" href="training-diary.html">Дневник</a>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="goal-card">
+        <div class="goal-title">TRAINING SYSTEM</div>
+        <div class="goal-name">Training Diary</div>
+        <div class="goal-date">PLAN · EXECUTION · REVIEW</div>
+        <div class="goal-line"><span></span> style="width:100%"></span></div>
+        <div class="goal-caption">Тренировочный процесс под контролем</div>
+      </div>
+      <div class="profile"><div class="avatar" id="sideInitial">—</div><div><strong id="sideName">NO PROFILE</strong><small>Active athlete</small></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">WORKSPACE <span>/</span> TRAINING DIARY</div>
+      <div class="top-actions"><span class="live-dot"></span><span class="sync-label">LOCAL DATABASE</span><div class="top-avatar" id="topInitial">—</div></div>
+    </header>
+
+    <section class="diary-header">
+      <div>
+        <div class="eyebrow">TRAINING PROCESS MANAGEMENT</div>
+        <h1>Тренировочный <span>дневник.</span></h1>
+        <p>Планирование, выполнение и анализ подготовки спортсмена.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="backupQuick">Резервная копия</button>
+        <button class="btn primary" id="addTrainingTop">Добавить тренировку</button>
+      </div>
+    </section>
+
+    <section class="profile-strip">
+      <div class="profile-initial" id="profileInitial">—</div>
+      <div class="profile-meta"><strong id="activeName">Загрузка профиля...</strong><small id="activeMeta">Локальный профиль спортсмена</small></div>
+      <select id="profileSelect" aria-label="Выбрать спортсмена"></select>
+      <button class="btn soft" id="addProfile">Добавить спортсмена</button>
+      <button class="btn" id="editProfile">Изменить</button>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Разделы тренировочного дневника">
+      <button class="tab active" type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="view-overview" tabindex="0" data-view="overview">Обзор</button>
+      <button class="tab" type="button" role="tab" id="tab-calendar" aria-selected="false" aria-controls="view-calendar" tabindex="-1" data-view="calendar">Календарь</button>
+      <button class="tab" type="button" role="tab" id="tab-diary" aria-selected="false" aria-controls="view-diary" tabindex="-1" data-view="diary">Дневник</button>
+      <button class="tab" type="button" role="tab" id="tab-planning" aria-selected="false" aria-controls="view-planning" tabindex="-1" data-view="planning">Периодизация</button>
+      <button class="tab" type="button" role="tab" id="tab-races" aria-selected="false" aria-controls="view-races" tabindex="-1" data-view="races">Соревнования</button>
+      <button class="tab" type="button" role="tab" id="tab-recovery" aria-selected="false" aria-controls="view-recovery" tabindex="-1" data-view="recovery">Восстановление</button>
+      <button class="tab" type="button" role="tab" id="tab-backup" aria-selected="false" aria-controls="view-backup" tabindex="-1" data-view="backup">Данные</button>
+    </div>
+
+    <section class="view active" id="view-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" aria-hidden="false">
+      <div class="eyebrow">CURRENT STATUS</div>
+      <div class="section-title"><div><h2>Состояние подготовки</h2><p id="overviewPeriod">Текущий месяц</p></div><button class="btn soft" data-go="calendar">Открыть календарь</button></div>
+      <div class="kpi-grid">
+        <div class="kpi"><label>ЗАПЛАНИРОВАНО</label><strong id="kpiPlanned">0</strong><small>тренировок в текущем месяце</small></div>
+        <div class="kpi"><label>ВЫПОЛНЕНО</label><strong id="kpiDone">0</strong><small>фактически завершено</small></div>
+        <div class="kpi"><label>ОБЪЁМ ФАКТ</label><strong id="kpiDistance">0 км</strong><small>за текущий месяц</small></div>
+        <div class="kpi"><label>ДО ГЛАВНОГО СТАРТА</label><strong id="kpiRace">—</strong><small id="kpiRaceName">Главный старт не задан</small></div>
+      </div>
+      <div class="two-col">
+        <article class="panel"><div class="eyebrow">UPCOMING SESSIONS</div><h3>Ближайшие тренировки</h3><div class="list" id="upcomingList"></div></article>
+        <article class="panel"><div class="eyebrow">SEASON TARGET</div><h3>Главный старт сезона</h3><div id="mainRaceBox" class="empty">Главный старт пока не выбран.</div><div class="note">Сроки и нагрузку следует оценивать в контексте всего цикла подготовки, а не по одной тренировке.</div></article>
+      </div>
+    </section>
+
+    <section class="view" id="view-calendar" role="tabpanel" aria-labelledby="tab-calendar" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">TRAINING SCHEDULE</div><h2>Календарь</h2><p>Выбери дату, чтобы посмотреть занятия и старты.</p></div><button class="btn primary" id="calendarAdd">Добавить запись</button></div>
+      <article class="panel">
+        <div class="calendar-toolbar"><div class="calendar-nav"><button class="btn" id="prevMonth">Назад</button><button class="btn" id="todayMonth">Сегодня</button><button class="btn" id="nextMonth">Вперёд</button></div><strong id="calendarLabel"></strong><span class="muted" id="calendarSelectedLabel"></span></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </article>
+      <div class="section-title"><div><h2 id="selectedDateTitle">Записи выбранного дня</h2></div></div>
+      <div class="list" id="selectedDayList"></div>
+    </section>
+
+    <section class="view" id="view-diary" role="tabpanel" aria-labelledby="tab-diary" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">PLAN VS FACT</div><h2>Дневник тренировок</h2><p>Плановые занятия и фактическое выполнение.</p></div><button class="btn primary" id="diaryAdd">Добавить тренировку</button></div>
+      <article class="panel">
+        <div class="table-wrap"><table><thead><tr><th>ДАТА</th><th>ТРЕНИРОВКА</th><th>ПЛАН</th><th>ФАКТ</th><th>СТАТУС</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody id="diaryTable"></tbody></table></div>
+        <div class="empty hidden" id="diaryEmpty">Записей пока нет. Добавь первую тренировку.</div>
+      </article>
+    </section>
+
+    <section class="view" id="view-planning" role="tabpanel" aria-labelledby="tab-planning" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">PERIODIZATION</div><h2>Структура подготовки</h2><p>Макроциклы, мезоциклы и микроциклы с индивидуальной продолжительностью.</p></div><button class="btn primary" id="addCycle">Добавить период</button></div>
+      <div class="cycle-grid" id="cycleGrid"></div>
+      <div class="note">Макроцикл — крупный этап подготовки; мезоцикл — блок из нескольких микроциклов; микроцикл — краткосрочный повторяющийся план занятий. Продолжительность задаётся тренером и не ограничивается фиксированными четырьмя неделями.</div>
+      <div class="section-title"><div><h2>План на ближайшее время</h2><p>Список запланированных тренировок.</p></div><button class="btn soft" data-go="diary">Перейти в дневник</button></div>
+      <div class="list" id="plannedList"></div>
+    </section>
+
+    <section class="view" id="view-races" role="tabpanel" aria-labelledby="tab-races" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">RACE CALENDAR</div><h2>Соревнования сезона</h2><p>До восьми стартов. Один из них можно назначить главным.</p></div><button class="btn primary" id="addRace">Добавить старт</button></div>
+      <div class="list" id="raceList"></div>
+      <div class="note">Главный старт используется для обратного отсчёта на обзорной панели. Остальные соревнования сохраняются в календаре как контрольные или целевые.</div>
+    </section>
+
+    <section class="view" id="view-recovery" role="tabpanel" aria-labelledby="tab-recovery" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">ATHLETE WELLBEING</div><h2>Самочувствие и восстановление</h2><p>Субъективная оценка состояния спортсмена.</p></div><button class="btn primary" id="addRecovery">Добавить запись</button></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>ДАТА</th><th>СОН</th><th>САМОЧУВСТВИЕ</th><th>УСТАЛОСТЬ</th><th>ВОССТАНОВЛЕНИЕ</th><th>КОММЕНТАРИЙ</th></tr></thead><tbody id="recoveryTable"></tbody></table></div><div class="empty hidden" id="recoveryEmpty">Записей о восстановлении пока нет.</div></article>
+      <div class="note">Оценки по шкале 1–10 субъективны: 1 — минимальная выраженность, 10 — максимальная. Это дневниковые ориентиры, а не медицинская диагностика.</div>
+    </section>
+
+    <section class="view" id="view-backup" role="tabpanel" aria-labelledby="tab-backup" tabindex="0" aria-hidden="true">
+      <div class="section-title"><div><div class="eyebrow">DATA MANAGEMENT</div><h2>Хранение и резервные копии</h2><p>Данные хранятся локально в браузере на этом устройстве.</p></div></div>
+      <article class="panel">
+        <div class="backup-row"><div><strong>Экспорт всех данных</strong><small>Скачать профили, тренировки, циклы, старты и записи восстановления в JSON.</small></div><button class="btn primary" id="exportData">Экспортировать</button></div>
+        <div class="backup-row"><div><strong>Импорт резервной копии</strong><small>Восстановить данные из ранее созданного JSON-файла. Текущие данные будут объединены по идентификаторам.</small></div><button class="btn" id="importData">Выбрать файл</button><input type="file" id="importFile" accept=".json,application/json" class="hidden"></div>
+        <div class="backup-row"><div><strong>Состояние хранилища</strong><small id="storageStatus">Проверка локальной базы...</small></div><span class="status done">LOCAL</span></div>
+      </article>
+      <div class="note">Пока данные привязаны к текущему браузеру и устройству. Для переноса на другой компьютер используй экспорт и импорт. Облачная синхронизация и индивидуальные учётные записи будут отдельным следующим этапом.</div>
+    </section>
+
+    <footer><span>KIKAS_RUN © 2026–2027</span><span>TRAINING PROCESS MANAGEMENT</span></footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Новая запись</h3><button class="close" id="modalClose" aria-label="Закрыть">Закрыть</button></div>
+    <form id="modalForm"><div id="modalFields"></div><div class="form-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const DB_NAME = "kikas_run_training_diary";
+  const DB_VERSION = 1;
+  const STORE = "workspace";
+  const $ = (s) => document.querySelector(s);
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+  const monthName = (d) => d.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  let db, data, activeId = null, calendarDate = new Date(), selectedDate = todayISO(), modalSubmit = null;
+
+  function openDB(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open(DB_NAME,DB_VERSION);
+      req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"key"});};
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+  }
+  function loadData(){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get("all");
+      req.onsuccess=()=>resolve(req.result?.value || null);req.onerror=()=>reject(req.error);
+    });
+  }
+  function saveData(){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put({key:"all",value:data});
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+    });
+  }
+  function emptyData(){return {version:1,updatedAt:new Date().toISOString(),activeId:null,athletes:[],workouts:[],races:[],cycles:[],recovery:[]};}
+  function activeAthlete(){return data.athletes.find(a=>a.id===activeId) || null;}
+  function scoped(arr){return arr.filter(x=>x.athleteId===activeId);}
+  function initials(name){return (name||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
+  function notify(message){alert(message);}
+  function setView(name, focusTab=false){
+    const tabs=[...document.querySelectorAll('.tab[role="tab"]')];
+    const valid=tabs.some(tab=>tab.dataset.view===name);
+    if(!valid)return;
+    tabs.forEach(tab=>{
+      const selected=tab.dataset.view===name;
+      tab.classList.toggle("active",selected);
+      tab.setAttribute("aria-selected",String(selected));
+      tab.tabIndex=selected?0:-1;
+      if(selected&&focusTab)tab.focus();
+    });
+    document.querySelectorAll(".view[role=tabpanel]").forEach(panel=>{
+      const selected=panel.id==="view-"+name;
+      panel.classList.toggle("active",selected);
+      panel.setAttribute("aria-hidden",String(!selected));
+    });
+    if(name==="calendar")renderCalendar();
+    if(name==="overview")renderOverview();
+  }
+  async function persist(){data.activeId=activeId;data.updatedAt=new Date().toISOString();await saveData();renderAll();}
+  function renderProfiles(){
+    const select=$("#profileSelect");select.innerHTML="";
+    data.athletes.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;select.append(o);});
+    if(activeId)select.value=activeId;
+    const a=activeAthlete();const name=a?.name||"Профиль не выбран";const init=initials(a?.name);
+    $("#activeName").textContent=name;$("#activeMeta").textContent=a?[a.discipline||"Бег",a.level||"Уровень не указан",a.goal||"Цель не указана"].filter(Boolean).join(" · "):"Создай первый профиль спортсмена";
+    $("#profileInitial").textContent=init;$("#sideInitial").textContent=init;$("#topInitial").textContent=init;$("#sideName").textContent=a?name.toUpperCase():"NO PROFILE";
+  }
+  function renderAll(){renderProfiles();if(!activeId){renderEmptyState();return;}renderOverview();renderCalendar();renderDiary();renderCycles();renderRaces();renderRecovery();$("#storageStatus").textContent=`IndexedDB · ${data.athletes.length} проф. · ${data.workouts.length} тренировок · обновлено ${new Date(data.updatedAt).toLocaleString("ru-RU")}`;}
+  function renderEmptyState(){
+    ["upcomingList","selectedDayList","plannedList","raceList","cycleGrid"].forEach(id=>$("#"+id).innerHTML='<div class="empty">Сначала создай профиль спортсмена.</div>');
+    $("#diaryTable").innerHTML="";$("#diaryEmpty").classList.remove("hidden");$("#recoveryTable").innerHTML="";$("#recoveryEmpty").classList.remove("hidden");
+    ["kpiPlanned","kpiDone","kpiDistance"].forEach(id=>$("#"+id).textContent="0");$("#kpiRace").textContent="—";$("#mainRaceBox").textContent="Нет активного профиля.";
+    $("#calendarGrid").innerHTML="";$("#profileSelect").innerHTML="";
+  }
+  function renderOverview(){
+    const a=activeAthlete();if(!a)return;
+    const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+    const ws=scoped(data.workouts),monthWs=ws.filter(w=>{const d=new Date(w.date+"T00:00:00");return d.getMonth()===m&&d.getFullYear()===y;});
+    const done=monthWs.filter(w=>w.status==="done"),km=done.reduce((s,w)=>s+(Number(w.actualDistance)||0),0);
+    $("#overviewPeriod").textContent=monthName(now);
+    $("#kpiPlanned").textContent=monthWs.length;$("#kpiDone").textContent=done.length;$("#kpiDistance").textContent=km.toFixed(1)+" км";
+    const main=scoped(data.races).find(r=>r.isMain);if(main){const diff=Math.ceil((new Date(main.date+"T00:00:00")-new Date(todayISO()+"T00:00:00"))/86400000);$("#kpiRace").textContent=diff>=0?diff+" дн.":"прошёл";$("#kpiRaceName").textContent=main.name;$("#mainRaceBox").innerHTML=`<strong>${esc(main.name)}</strong><p class="muted" style="font-size:11px;margin-top:7px">${fmtDate(main.date)} · ${esc(main.distance||"Дистанция не указана")}</p><p style="font:800 26px Manrope;color:var(--accent-strong);margin-top:13px">${diff>=0?diff+" дней до старта":"Старт состоялся"}</p>`;}else{$("#kpiRace").textContent="—";$("#kpiRaceName").textContent="Главный старт не задан";$("#mainRaceBox").textContent="Главный старт пока не выбран.";}
+    const upcoming=ws.filter(w=>w.date>=todayISO()&&w.status!=="done").sort((x,z)=>x.date.localeCompare(z.date)).slice(0,5);
+    $("#upcomingList").innerHTML=upcoming.length?upcoming.map(itemHTML).join(""):'<div class="empty">Ближайших тренировок нет.</div>';
+  }
+  function itemHTML(w){const d=new Date(w.date+"T00:00:00");return `<div class="item"><div class="item-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString("ru-RU",{month:"short"}).replace(".","").toUpperCase()}</small></div><div class="item-main"><strong>${esc(w.title)}</strong><small>${esc(w.type||"Тренировка")} · ${esc(w.plan||"План не указан")}</small></div><span class="status ${w.status==="done"?"done":w.status==="missed"?"missed":""}">${w.status==="done"?"ВЫПОЛНЕНО":w.status==="missed"?"ПРОПУЩЕНО":"ПЛАН"}</span></div>`;}
+  function renderCalendar(){
+    if(!activeId)return;
+    const y=calendarDate.getFullYear(),m=calendarDate.getMonth();$("#calendarLabel").textContent=monthName(calendarDate);
+    const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()+1); // Monday-first
+    const mondayOffset=(first.getDay()+6)%7;start.setDate(1-mondayOffset);
+    const names=["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"];let out=names.map(n=>`<div class="weekday">${n}</div>`).join("");
+    const ws=scoped(data.workouts),rs=scoped(data.races);
+    for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.toISOString().slice(0,10);const isCurrent=d.getMonth()===m;const today=iso===todayISO();const sel=iso===selectedDate;let events=ws.filter(w=>w.date===iso).map(w=>`<div class="day-event ${w.status==="done"?"done":""}">${esc(w.title)}</div>`);events=events.concat(rs.filter(r=>r.date===iso).map(r=>`<div class="day-event race">${esc(r.name)}</div>`));out+=`<div class="day ${isCurrent?"":"outside"} ${today?"today":""} ${sel?"selected":""}" data-date="${iso}"><div class="day-num">${d.getDate()}</div>${events.slice(0,2).join("")}</div>`;}
+    $("#calendarGrid").innerHTML=out;
+    $("#calendarGrid").querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{selectedDate=el.dataset.date;renderCalendar();renderSelectedDay();}));
+    $("#calendarSelectedLabel").textContent=fmtDate(selectedDate);renderSelectedDay();
+  }
+  function renderSelectedDay(){
+    $("#selectedDateTitle").textContent="Записи · "+fmtDate(selectedDate);
+    const ws=scoped(data.workouts).filter(w=>w.date===selectedDate).map(w=>itemHTML(w));
+    const rs=scoped(data.races).filter(r=>r.date===selectedDate).map(r=>`<div class="item"><div class="item-date"><b>СТАРТ</b></div><div class="item-main"><strong>${esc(r.name)}</strong><small>${esc(r.distance||"")} ${r.isMain?"· Главный старт":""}</small></div><span class="status">СОРЕВНОВАНИЕ</span></div>`);
+    $("#selectedDayList").innerHTML=ws.concat(rs).join("")||'<div class="empty">На эту дату записей нет.</div>';
+  }
+  function renderDiary(){
+    const ws=scoped(data.workouts).sort((a,b)=>b.date.localeCompare(a.date));$("#diaryTable").innerHTML=ws.map(w=>`<tr><td>${fmtDate(w.date)}</td><td><strong>${esc(w.title)}</strong><br><span class="muted">${esc(w.type||"")}</span></td><td>${esc(w.plan||"—")}</td><td>${w.actualDistance?Number(w.actualDistance).toFixed(1)+" км":"—"}${w.actualNote?`<br><span class="muted">${esc(w.actualNote)}</span>`:""}</td><td><span class="status ${w.status==="done"?"done":w.status==="missed"?"missed":""}">${w.status==="done"?"ВЫПОЛНЕНО":w.status==="missed"?"ПРОПУЩЕНО":"ЗАПЛАНИРОВАНО"}</span></td><td><div class="table-actions"><button class="text-btn" data-edit-workout="${w.id}">Изменить</button><button class="text-btn danger" data-delete-workout="${w.id}">Удалить</button></div></td></tr>`).join("");
+    $("#diaryEmpty").classList.toggle("hidden",ws.length>0);
+    document.querySelectorAll("[data-edit-workout]").forEach(b=>b.onclick=()=>openWorkout(b.dataset.editWorkout));
+    document.querySelectorAll("[data-delete-workout]").forEach(b=>b.onclick=()=>deleteRecord("workouts",b.dataset.deleteWorkout));
+  }
+  function renderCycles(){
+    const cs=scoped(data.cycles).sort((a,b)=>a.start.localeCompare(b.start));
+    $("#cycleGrid").innerHTML=cs.length?cs.map(c=>`<article class="cycle-card"><div class="eyebrow">${esc(c.type.toUpperCase())}</div><strong>${esc(c.name)}</strong><small>${fmtDate(c.start)} — ${fmtDate(c.end)}</small><small>${esc(c.focus||"Направленность не указана")}</small><div class="progress"><span style="width:${cycleProgress(c)}%"></span></div><div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="text-btn danger" data-delete-cycle="${c.id}">Удалить</button></div></article>`).join(""):'<div class="empty" style="grid-column:1/-1">Периоды подготовки ещё не добавлены.</div>';
+    document.querySelectorAll("[data-delete-cycle]").forEach(b=>b.onclick=()=>deleteRecord("cycles",b.dataset.deleteCycle));
+    const planned=scoped(data.workouts).filter(w=>w.status==="planned").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+    $("#plannedList").innerHTML=planned.length?planned.map(itemHTML).join(""):'<div class="empty">Запланированных тренировок нет.</div>';
+  }
+  function cycleProgress(c){const now=new Date(todayISO()+"T00:00:00"),s=new Date(c.start+"T00:00:00"),e=new Date(c.end+"T00:00:00");if(now<=s)return 0;if(now>=e)return 100;return Math.round((now-s)/(e-s)*100);}
+  function renderRaces(){
+    const rs=scoped(data.races).sort((a,b)=>a.date.localeCompare(b.date));
+    $("#raceList").innerHTML=rs.length?rs.map(r=>`<div class="item"><div class="item-date"><b>${new Date(r.date+"T00:00:00").getDate()}</b><small>${new Date(r.date+"T00:00:00").toLocaleDateString("ru-RU",{month:"short"}).toUpperCase()}</small></div><div class="item-main"><strong>${esc(r.name)} ${r.isMain?'<span class="status">ГЛАВНЫЙ СТАРТ</span>':""}</strong><small>${fmtDate(r.date)} · ${esc(r.distance||"Дистанция не указана")} · ${esc(r.location||"")}</small></div><div class="table-actions"><button class="text-btn" data-main-race="${r.id}">${r.isMain?"Снять главный":"Сделать главным"}</button><button class="text-btn danger" data-delete-race="${r.id}">Удалить</button></div></div>`).join(""):'<div class="empty">Соревнования сезона ещё не добавлены.</div>';
+    document.querySelectorAll("[data-main-race]").forEach(b=>b.onclick=async()=>{data.races.forEach(r=>{if(r.athleteId===activeId)r.isMain=r.id===b.dataset.mainRace;});await persist();});
+    document.querySelectorAll("[data-delete-race]").forEach(b=>b.onclick=()=>deleteRecord("races",b.dataset.deleteRace));
+  }
+  function renderRecovery(){
+    const rs=scoped(data.recovery).sort((a,b)=>b.date.localeCompare(a.date));
+    $("#recoveryTable").innerHTML=rs.map(r=>`<tr><td>${fmtDate(r.date)}</td><td>${esc(r.sleep||"—")}${r.sleep?" ч":""}</td><td>${esc(r.feeling||"—")}/10</td><td>${esc(r.fatigue||"—")}/10</td><td>${esc(r.recovery||"—")}/10</td><td>${esc(r.note||"—")}</td></tr>`).join("");
+    $("#recoveryEmpty").classList.toggle("hidden",rs.length>0);
+  }
+  function field(name,label,type="text",value="",opts=null,required=false,full=false){
+    let control=type==="select"?`<select name="${name}" ${required?"required":""}>${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===value?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`:type==="textarea"?`<textarea name="${name}">${esc(value)}</textarea>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${required?"required":""}>`;
+    return `<div class="field ${full?"full":""}"><label>${label}</label>${control}</div>`;
+  }
+  function openModal(title,fields,submit){
+    $("#modalTitle").textContent=title;$("#modalFields").innerHTML=`<div class="form-grid">${fields.join("")}</div>`;modalSubmit=submit;$("#modalBackdrop").classList.add("open");
+  }
+  function closeModal(){$("#modalBackdrop").classList.remove("open");$("#modalForm").reset();modalSubmit=null;}
+  $("#modalClose").onclick=$("#modalCancel").onclick=closeModal;
+  $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal();});
+  $("#modalForm").addEventListener("submit",async e=>{e.preventDefault();if(!modalSubmit)return;const obj=Object.fromEntries(new FormData(e.currentTarget).entries());await modalSubmit(obj);closeModal();});
+  function openAthlete(id=null){
+    const a=id?data.athletes.find(x=>x.id===id):null;
+    openModal(a?"Изменить профиль":"Новый профиль спортсмена",[
+      field("name","Имя и фамилия","text",a?.name||"",null,true,true),
+      field("birth","Дата рождения","date",a?.birth||""),
+      field("sex","Пол","select",a?.sex||"",[["","Не указан"],["М","Мужской"],["Ж","Женский"]]),
+      field("height","Рост, см","number",a?.height||""),
+      field("weight","Вес, кг","number",a?.weight||""),
+      field("experience","Стаж занятий","text",a?.experience||""),
+      field("level","Спортивный уровень / разряд","text",a?.level||""),
+      field("discipline","Специализация","text",a?.discipline||"Бег"),
+      field("goal","Цель и целевой результат","text",a?.goal||"",null,false,true)
+    ],async o=>{
+      if(a){Object.assign(a,o);}else{const n={id:uid(),createdAt:new Date().toISOString(),...o};data.athletes.push(n);activeId=n.id;}
+      await persist();
+    });
+  }
+  function openWorkout(id=null,date=todayISO()){
+    const w=id?data.workouts.find(x=>x.id===id):null;
+    openModal(w?"Изменить тренировку":"Новая тренировка",[
+      field("date","Дата","date",w?.date||date,null,true),
+      field("title","Название занятия","text",w?.title||"",null,true),
+      field("type","Тип тренировки","select",w?.type||"Лёгкий бег",[["Лёгкий бег","Лёгкий бег"],["Длительный бег","Длительный бег"],["Интервальная работа","Интервальная работа"],["Темповая работа","Темповая работа"],["Восстановительная","Восстановительная"],["ОФП / Силовая","ОФП / Силовая"],["Техника","Техника"],["Отдых","Отдых"],["Другое","Другое"]]),
+      field("plan","План занятия","text",w?.plan||""),
+      field("status","Статус","select",w?.status||"planned",[["planned","Запланировано"],["done","Выполнено"],["missed","Пропущено"]]),
+      field("actualDistance","Фактическая дистанция, км","number",w?.actualDistance||""),
+      field("actualNote","Фактическое выполнение / комментарий","textarea",w?.actualNote||"",null,false,true),
+      field("coachNote","Комментарий тренера","textarea",w?.coachNote||"",null,false,true)
+    ],async o=>{o.athleteId=activeId;o.actualDistance=Number(o.actualDistance)||0;if(w)Object.assign(w,o);else data.workouts.push({id:uid(),createdAt:new Date().toISOString(),...o});await persist();});
+  }
+  function openRace(){
+    if(scoped(data.races).length>=8){notify("Для одного спортсмена предусмотрено не более восьми стартов в сезоне.");return;}
+    openModal("Добавить соревнование",[
+      field("name","Название соревнования","text","",null,true,true),
+      field("date","Дата старта","date",todayISO(),null,true),
+      field("distance","Дистанция","text",""),
+      field("location","Место проведения","text",""),
+      field("isMain","Главный старт","select","no",[["no","Нет"],["yes","Да"]])
+    ],async o=>{if(o.isMain==="yes")data.races.forEach(r=>{if(r.athleteId===activeId)r.isMain=false;});data.races.push({id:uid(),athleteId:activeId,name:o.name,date:o.date,distance:o.distance,location:o.location,isMain:o.isMain==="yes"});await persist();});
+  }
+  function openCycle(){
+    openModal("Добавить период подготовки",[
+      field("type","Уровень периода","select","micro",[["macro","Макроцикл"],["meso","Мезоцикл"],["micro","Микроцикл"]]),
+      field("name","Название","text","",null,true),
+      field("start","Дата начала","date",todayISO(),null,true),
+      field("end","Дата окончания","date",todayISO(),null,true),
+      field("focus","Направленность / задача","text","",null,false,true)
+    ],async o=>{if(o.end<o.start){notify("Дата окончания не может быть раньше даты начала.");return;}data.cycles.push({id:uid(),athleteId:activeId,...o});await persist();});
+  }
+  function openRecovery(){
+    openModal("Запись о восстановлении",[
+      field("date","Дата","date",todayISO(),null,true),
+      field("sleep","Продолжительность сна, часов","number",""),
+      field("feeling","Самочувствие, 1–10","number",""),
+      field("fatigue","Мышечная усталость, 1–10","number",""),
+      field("recovery","Ощущение восстановления, 1–10","number",""),
+      field("note","Комментарий","textarea","",null,false,true)
+    ],async o=>{["feeling","fatigue","recovery","sleep"].forEach(k=>o[k]=o[k]===""?"":Number(o[k]));data.recovery.push({id:uid(),athleteId:activeId,...o});await persist();});
+  }
+  async function deleteRecord(collection,id){if(!confirm("Удалить эту запись?"))return;data[collection]=data[collection].filter(x=>x.id!==id);await persist();}
+  function exportBackup(){
+    const payload={app:"Kikas_Run Training Diary",version:1,exportedAt:new Date().toISOString(),data};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`Kikas_Run_backup_${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
+  }
+  async function importBackup(file){
+    try{
+      const parsed=JSON.parse(await file.text()),incoming=parsed.data;
+      if(!incoming||!Array.isArray(incoming.athletes)||!Array.isArray(incoming.workouts))throw new Error("Неверная структура файла.");
+      const collections=["athletes","workouts","races","cycles","recovery"];
+      collections.forEach(k=>{const map=new Map(data[k].map(x=>[x.id,x]));(incoming[k]||[]).forEach(x=>map.set(x.id,x));data[k]=[...map.values()];});
+      if(!activeId&&incoming.activeId)activeId=incoming.activeId;
+      await persist();notify("Импорт завершён. Записи объединены по идентификаторам.");
+    }catch(err){notify("Не удалось импортировать файл: "+err.message);}
+  }
+
+  $("#addProfile").onclick=()=>openAthlete();$("#editProfile").onclick=()=>activeId?openAthlete(activeId):openAthlete();
+  $("#profileSelect").onchange=async e=>{activeId=e.target.value;await persist();};
+  $("#addTrainingTop").onclick=$("#diaryAdd").onclick=()=>activeId?openWorkout():notify("Сначала создай профиль спортсмена.");
+  $("#calendarAdd").onclick=()=>activeId?openWorkout(null,selectedDate):notify("Сначала создай профиль спортсмена.");
+  $("#addRace").onclick=()=>activeId?openRace():notify("Сначала создай профиль спортсмена.");
+  $("#addCycle").onclick=()=>activeId?openCycle():notify("Сначала создай профиль спортсмена.");
+  $("#addRecovery").onclick=()=>activeId?openRecovery():notify("Сначала создай профиль спортсмена.");
+  $("#prevMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();};
+  $("#nextMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();};
+  $("#todayMonth").onclick=()=>{calendarDate=new Date();selectedDate=todayISO();renderCalendar();};
+  $("#backupQuick").onclick=()=>{setView("backup");exportBackup();};
+  $("#exportData").onclick=exportBackup;
+  $("#importData").onclick=()=>$("#importFile").click();
+  $("#importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value="";};
+  document.querySelectorAll('.tab[role="tab"]').forEach((tab,index,tabs)=>{
+    tab.addEventListener("click",()=>setView(tab.dataset.view));
+    tab.addEventListener("keydown",event=>{
+      let nextIndex=null;
+      if(event.key==="ArrowRight")nextIndex=(index+1)%tabs.length;
+      else if(event.key==="ArrowLeft")nextIndex=(index-1+tabs.length)%tabs.length;
+      else if(event.key==="Home")nextIndex=0;
+      else if(event.key==="End")nextIndex=tabs.length-1;
+      if(nextIndex!==null){event.preventDefault();setView(tabs[nextIndex].dataset.view,true);}
+    });
+  });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setView(b.dataset.go));
+
+  async function init(){
+    try{
+      db=await openDB();data=await loadData()||emptyData();
+      if(!Array.isArray(data.athletes))data=emptyData();
+      activeId=data.activeId||data.athletes[0]?.id||null;
+      if(!activeId&&data.athletes.length===0){
+        renderAll();
+        setTimeout(()=>openAthlete(),250);
+      }else renderAll();
+    }catch(err){
+      console.error(err);
+      document.body.insertAdjacentHTML("afterbegin",'<div style="padding:12px;background:#fff0f0;color:#9c3440;text-align:center;font:13px DM Sans">Не удалось открыть локальную базу IndexedDB. Проверьте, что страница открыта в современном браузере и не заблокировано локальное хранилище.</div>');
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
