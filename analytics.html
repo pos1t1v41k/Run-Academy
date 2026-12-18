@@ -65,42 +65,56 @@
       </div>
       <div class="analytics-period">
         <span>ANALYSIS PERIOD</span>
-        <strong>2026 / 2027</strong>
-        <small>История подготовки</small>
+        <strong id="periodRange">2026 / 2027</strong>
+        <small id="periodNote">История подготовки</small>
       </div>
     </section>
+
+    <section class="analytics-toolbar">
+      <div class="sport-filter" id="sportFilter">
+        <button type="button" data-sport="all" class="active">Все</button>
+        <button type="button" data-sport="run">Бег</button>
+        <button type="button" data-sport="bike">Велосипед</button>
+        <button type="button" data-sport="swim">Плавание</button>
+      </div>
+      <div class="toolbar-actions">
+        <input type="file" id="fitInput" accept=".fit" multiple hidden>
+        <button type="button" class="import-button" id="importButton">Импортировать FIT</button>
+      </div>
+    </section>
+    <div class="import-status" id="importStatus" role="status" aria-live="polite"></div>
 
     <section class="analytics-kpis">
       <article class="analytics-kpi brand-kpi">
         <div class="kpi-top">
           <span>ТРЕНИРОВОЧНЫЙ ОБЪЁМ</span>
         </div>
-        <strong>—</strong>
-        <small>Будет рассчитан после импорта FIT</small>
+        <strong id="kpiVolume">—</strong>
+        <small id="kpiVolumeNote">Будет рассчитан после импорта FIT</small>
       </article>
 
       <article class="analytics-kpi blue-kpi">
         <div class="kpi-top">
-          <span>СРЕДНИЙ ТЕМП</span>
+          <span id="kpiPaceLabel">СРЕДНИЙ ТЕМП</span>
         </div>
-        <strong>—</strong>
-        <small>По выбранному периоду</small>
+        <strong id="kpiPace">—</strong>
+        <small id="kpiPaceNote">По выбранному периоду</small>
       </article>
 
       <article class="analytics-kpi green-kpi">
         <div class="kpi-top">
           <span>СРЕДНИЙ ПУЛЬС</span>
         </div>
-        <strong>—</strong>
-        <small>С учётом типа активности</small>
+        <strong id="kpiHr">—</strong>
+        <small id="kpiHrNote">С учётом типа активности</small>
       </article>
 
       <article class="analytics-kpi orange-kpi">
         <div class="kpi-top">
           <span>НАБОР ВЫСОТЫ</span>
         </div>
-        <strong>—</strong>
-        <small>Суммарный подъём</small>
+        <strong id="kpiAscent">—</strong>
+        <small id="kpiAscentNote">Суммарный подъём</small>
       </article>
     </section>
 
@@ -113,7 +127,7 @@
           </div>
           <span class="chart-period">ПО МЕСЯЦАМ</span>
         </div>
-        <div class="chart-placeholder analytics-chart">
+        <div class="chart-placeholder analytics-chart" id="volumeChart">
           <strong>График тренировочного объёма</strong>
           <p>Здесь появится динамика дистанции, времени и количества занятий.</p>
           <span>ОЖИДАЕТ ИМПОРТА FIT</span>
@@ -124,9 +138,10 @@
         <div class="eyebrow">HEART RATE</div>
         <h2>Пульсовая динамика</h2>
         <div class="metric-placeholder">
-          <strong>— bpm</strong>
+          <strong id="hrValue">— bpm</strong>
           <span>Средний пульс за период</span>
         </div>
+        <div class="hr-chart" id="hrChart"></div>
         <p>Сравнение пульса при сопоставимой нагрузке и темпе.</p>
       </article>
     </section>
@@ -146,7 +161,7 @@
      <div class="power-value">
        <span class="power-symbol">W</span>
        <div>
-         <strong>—</strong>
+         <strong id="powerValue">—</strong>
          <small>Средняя мощность, Вт</small>
        </div>
      </div>
@@ -157,9 +172,9 @@
      </div>
  
      <div class="power-line">
-       <span></span>
+       <span id="powerBar"></span>
      </div>
-     <small class="power-caption">ДАННЫЕ ПОЯВЯТСЯ ПОСЛЕ ИМПОРТА FIT</small>
+     <small class="power-caption" id="powerCaption">ДАННЫЕ ПОЯВЯТСЯ ПОСЛЕ ИМПОРТА FIT</small>
    </div>
  </article>
  
@@ -173,10 +188,10 @@
           <span class="chart-period">GARMIN METRICS</span>
         </div>
         <div class="dynamics-list">
-          <div><span>Каденс</span><strong>— spm</strong></div>
-          <div><span>Длина шага</span><strong>— м</strong></div>
-          <div><span>Контакт с землёй</span><strong>— мс</strong></div>
-          <div><span>Вертикальные колебания</span><strong>— см</strong></div>
+          <div><span>Каденс</span><strong id="dynCadence">— spm</strong></div>
+          <div><span>Длина шага</span><strong id="dynStep">— м</strong></div>
+          <div><span>Контакт с землёй</span><strong id="dynContact">— мс</strong></div>
+          <div><span>Вертикальные колебания</span><strong id="dynVertical">— см</strong></div>
         </div>
       </article>
     </section>
@@ -192,7 +207,7 @@
        <div class="discipline-info">
          <span>01 / DISCIPLINE</span>
          <strong>Бег</strong>
-         <small>Активное направление</small>
+         <small id="discRun">Активное направление</small>
        </div>
      </article>
  
@@ -200,7 +215,7 @@
        <div class="discipline-info">
          <span>02 / DISCIPLINE</span>
          <strong>Плавание</strong>
-         <small>Будущее направление</small>
+         <small id="discSwim">Будущее направление</small>
        </div>
      </article>
  
@@ -209,7 +224,7 @@
       <div class="discipline-info">
         <span>03 / DISCIPLINE</span>
         <strong>Велосипед</strong>
-        <small>Будущее направление</small>
+        <small id="discBike">Будущее направление</small>
       </div>
     </article>
  
@@ -218,7 +233,7 @@
        <div class="discipline-info">
          <span>04 / DISCIPLINE</span>
          <strong>Триатлон</strong>
-         <small>Объединённая подготовка</small>
+         <small id="discTri">Объединённая подготовка</small>
        </div>
      </article>
  
@@ -228,9 +243,10 @@
 
     <div class="data-notice">
       <div>
-        <strong>Аналитика пока не подключена к реальным данным</strong>
-        <p>Показатели будут рассчитаны по исходным FIT-файлам. Никаких выдуманных графиков и условного прогресса — только фактическая статистика.</p>
+        <strong id="noticeTitle">Аналитика пока не подключена к реальным данным</strong>
+        <p id="noticeText">Показатели будут рассчитаны по исходным FIT-файлам. Никаких выдуманных графиков и условного прогресса — только фактическая статистика.</p>
       </div>
+      <button type="button" class="notice-action" id="clearButton" hidden>Очистить данные</button>
     </div>
 
     <footer>
@@ -239,5 +255,7 @@
     </footer>
   </main>
 </div>
+<script src="fit-store.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

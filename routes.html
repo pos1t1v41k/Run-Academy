@@ -636,6 +636,7 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="fit-store.js"></script>
 
 <script type="module">
   window.fitParserReady = import(
@@ -1814,8 +1815,24 @@ $('fitInput').addEventListener('change', async event => {
       )
       .map(point => ({ ...point }));
 
+    // Сохраняем сводку тренировки для страницы «Аналитика».
+    let analyticsNote = '';
+
+    try {
+      if (window.FitStore) {
+        const summary = FitStore.summarize(data, file.name);
+        const saved = FitStore.add(summary);
+
+        analyticsNote = saved.added
+          ? ' (добавлен в аналитику)'
+          : ' (уже был в аналитике, данные обновлены)';
+      }
+    } catch (error) {
+      console.error('Не удалось сохранить FIT для аналитики:', error);
+    }
+
     $('mapMessage').textContent =
-      'Загружен FIT: ' + file.name;
+      'Загружен FIT: ' + file.name + analyticsNote;
 
     $('toggleElevation').checked =
       chartRecords.some(point => Number.isFinite(point.ele));
